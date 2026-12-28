@@ -40,16 +40,17 @@ window.ExamCenter = (function () {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
-  function computeGrade(pct, gradingSystem) {
+  function computeGrade(pct, gradingSystem, cefr = 'A2') {
     if (gradingSystem === 'eoi') {
-      if (pct >= 85) return { label: 'APTO · Sobresaliente', passed: true, color: '#10b981' };
-      if (pct >= 65) return { label: 'APTO (EOI)', passed: true, color: '#059669' };
+      if (pct >= 85) return { label: `APTO · Sobresaliente (EOI ${cefr})`, passed: true, color: '#10b981' };
+      if (pct >= 65) return { label: `APTO (EOI ${cefr})`, passed: true, color: '#059669' };
       return { label: 'NO APTO (< 65%)', passed: false, color: '#ef4444' };
     }
-    // Cambridge A2 Key (KET) official scale
-    if (pct >= 90) return { label: 'Pass with Distinction (Nivel B1)', passed: true, color: '#7c3aed' };
-    if (pct >= 80) return { label: 'Pass with Merit', passed: true, color: '#10b981' };
-    if (pct >= 70) return { label: 'Pass (A2 Key)', passed: true, color: '#059669' };
+    const nextLvl = cefr === 'A1' ? 'A2' : (cefr === 'A2' ? 'B1' : 'B2');
+    const certName = cefr === 'A1' ? 'Nivel A1' : (cefr === 'A2' ? 'A2 Key' : 'B1 Preliminary');
+    if (pct >= 90) return { label: `Pass with Distinction (Nivel ${nextLvl})`, passed: true, color: '#7c3aed' };
+    if (pct >= 80) return { label: `Pass with Merit (${certName})`, passed: true, color: '#10b981' };
+    if (pct >= 70) return { label: `Pass (${certName})`, passed: true, color: '#059669' };
     return { label: 'Keep Practicing (< 70%)', passed: false, color: '#ef4444' };
   }
 
@@ -136,24 +137,25 @@ window.ExamCenter = (function () {
       container.innerHTML = `
         <div class="hero-card" style="background:linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #059669 100%);">
           <div>
-            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial · A2 & B1</div>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial · A1, A2 & B1</div>
             <h1>🎓 Simulacros Oficiales · Cambridge & EOI</h1>
             <p>Exámenes cronometrados completos con audio multi-voz (0.72x / 1x / 1.15x), Reading, Use of English, Listening con distractores reales y Writing oficial.</p>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales (A2 & B1)</span>
+              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales (A1–B1)</span>
               <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">✅ ${passedCount} aprobados</span>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button class="btn btn-white" id="btnGenRandomB1">🎲 Examen Aleatorio B1</button>
             <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" id="btnGenRandomA2">🎲 Examen Aleatorio A2</button>
+            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" id="btnGenRandomA1">🎲 Examen Aleatorio A1</button>
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <strong style="font-size:0.9rem;margin-right:4px;">Nivel:</strong>
-            ${['ALL', 'A2', 'B1'].map(l => `
+            ${['ALL', 'A1', 'A2', 'B1'].map(l => `
               <button class="btn btn-sm ${levelFilter === l ? 'btn-primary' : 'btn-secondary'}" data-lf="${l}">
                 ${l === 'ALL' ? 'Todos' : 'Nivel ' + l}
               </button>
@@ -237,6 +239,10 @@ window.ExamCenter = (function () {
       };
       document.getElementById('btnGenRandomB1').onclick = () => {
         const rand = generateRandomExam('B1');
+        if (rand) runExam(container, rand, true);
+      };
+      document.getElementById('btnGenRandomA1').onclick = () => {
+        const rand = generateRandomExam('A1');
         if (rand) runExam(container, rand, true);
       };
     }
@@ -340,7 +346,7 @@ window.ExamCenter = (function () {
       });
 
       const pct = totalPoints ? Math.round((earnedPoints / totalPoints) * 100) : 0;
-      const grade = computeGrade(pct, exam.gradingSystem);
+      const grade = computeGrade(pct, exam.gradingSystem, exam.cefr || 'A2');
       StorageManager.recordExamResult(exam.id, exam.title, exam.board, pct, grade.label, grade.passed);
       StorageManager.addXP(grade.passed ? 80 : 30, `Simulacro ${pct}%`);
 
