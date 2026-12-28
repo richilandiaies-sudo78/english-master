@@ -1013,6 +1013,409 @@ window.ExerciseEngine = (function () {
     draw();
   }
 
+
+  /* ---------------------------------------------------------
+     11. READING OFICIAL (CAMBRIDGE / EOI)
+     --------------------------------------------------------- */
+  function renderReading(container, unit) {
+    const rd = unit.reading;
+    if (!rd) return App.openUnitCurrent();
+    let answers = {};
+    let checked = false;
+
+    function draw() {
+      const total = rd.questions.length;
+      const correctCount = checked
+        ? rd.questions.filter((q, i) => answers[i] === q.answer).length
+        : 0;
+
+      container.innerHTML = `
+        <div class="exercise-shell">
+          ${headerHTML(unit, 'Reading Oficial')}
+          <div class="card" style="margin-bottom:16px;">
+            <span class="pill xp" style="margin-bottom:8px;">📄 ${esc(rd.examStyle)}</span>
+            <h2 style="margin-bottom:10px;">${esc(rd.title)}</h2>
+            <div class="reading-passage">${esc(rd.text).replace(/\n/g, '<br><br>')}</div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="rdSpeak">🔊 Escuchar texto</button>
+              <button class="btn btn-secondary btn-sm" id="rdSlow">🐢 Lento</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Parar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Preguntas de comprensión (${total})</h3>
+            ${rd.questions.map((q, qi) => `
+              <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <div style="font-weight:800;margin-bottom:8px;">${qi + 1}. ${esc(q.q)}</div>
+                <div class="options-list" style="margin:8px 0;">
+                  ${q.options.map((opt, oi) => {
+                    let cls = '';
+                    if (checked) {
+                      if (oi === q.answer) cls = 'correct';
+                      else if (answers[qi] === oi && oi !== q.answer) cls = 'wrong';
+                    } else if (answers[qi] === oi) {
+                      cls = 'selected-opt';
+                    }
+                    return `<button class="option-btn ${cls}" data-q="${qi}" data-o="${oi}" ${checked ? 'disabled' : ''}><span>${esc(opt)}</span></button>`;
+                  }).join('')}
+                </div>
+                ${checked ? `<div class="feedback-box ${answers[qi] === q.answer ? 'ok' : 'err'}" style="margin-top:8px;">${answers[qi] === q.answer ? '✅' : '❌'} ${esc(q.explanation)}</div>` : ''}
+              </div>
+            `).join('')}
+
+            ${checked ? `
+              <div class="feedback-box ${correctCount >= Math.ceil(total * 0.6) ? 'ok' : 'err'}" style="text-align:center;">
+                Resultado Reading: <strong>${correctCount} / ${total}</strong> (${Math.round((correctCount / total) * 100)}%)
+              </div>
+              <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="rdRetry">🔄 Repetir</button>
+                <button class="btn btn-secondary" onclick="App.openUnitCurrent()">Volver a la unidad</button>
+              </div>
+            ` : `
+              <div style="text-align:right;">
+                <button class="btn btn-primary" id="rdCheck" ${Object.keys(answers).length < total ? 'disabled' : ''}>Comprobar respuestas</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rdSpeak').onclick = () => AudioEngine.speak(rd.text, 0.96);
+      document.getElementById('rdSlow').onclick = () => AudioEngine.speak(rd.text, 0.72);
+
+      if (!checked) {
+        document.querySelectorAll('.option-btn[data-q]').forEach(btn => {
+          btn.onclick = () => {
+            answers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+            draw();
+          };
+        });
+        document.getElementById('rdCheck').onclick = () => {
+          checked = true;
+          let ok = 0;
+          rd.questions.forEach((q, qi) => {
+            if (answers[qi] === q.answer) ok++;
+            else StorageManager.addMistake(unit.id, 'Reading', q.q, q.options[q.answer], q.explanation, unit.cefr);
+          });
+          if (ok >= Math.ceil(total * 0.6)) StorageManager.markCompleted(unit.id, 'reading');
+          StorageManager.addXP(ok * 12 + 10, `Reading ${ok}/${total}`);
+          draw();
+        };
+      } else {
+        document.getElementById('rdRetry').onclick = () => { answers = {}; checked = false; draw(); };
+      }
+    }
+
+    draw();
+  }
+
+  /* ---------------------------------------------------------
+     12. USE OF ENGLISH · CLOZE (MC & OPEN CLOZE)
+     --------------------------------------------------------- */
+  function renderCloze(container, unit) {
+    const cl = unit.cloze;
+    if (!cl) return App.openUnitCurrent();
+    let vals = {};
+    let checked = false;
+
+    function isBlankCorrect(b, userVal) {
+      const v = norm(userVal || '');
+      if (cl.mode === 'open') {
+        return (b.accepted || [b.answer]).some(a => norm(a) === v);
+      }
+      return v === norm(b.answer);
+    }
+
+    function draw() {
+      let htmlText = esc(cl.textWithBlanks);
+      cl.blanks.forEach(b => {
+        const cur = vals[b.id] || '';
+        const ok = checked && isBlankCorrect(b, cur);
+        const cls = checked ? (ok ? 'cloze-ok' : 'cloze-err') : '';
+        let field = '';
+        if (cl.mode === 'mc') {
+          field = `
+            <select class="cloze-select ${cls}" data-bid="${b.id}" ${checked ? 'disabled' : ''}>
+              <option value="">[${b.id}] Elegir...</option>
+              ${b.options.map(o => `<option value="${esc(o)}" ${cur === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+            </select>
+          `;
+        } else {
+          field = `<input type="text" class="cloze-input ${cls}" data-bid="${b.id}" value="${esc(cur)}" placeholder="[${b.id}]" ${checked ? 'disabled' : ''} autocomplete="off" />`;
+        }
+        htmlText = htmlText.replace(`[${b.id}]`, field);
+      });
+
+      const correctCount = checked ? cl.blanks.filter(b => isBlankCorrect(b, vals[b.id])).length : 0;
+
+      container.innerHTML = `
+        <div class="exercise-shell">
+          ${headerHTML(unit, 'Use of English · Cloze')}
+          <div class="card">
+            <span class="pill xp" style="margin-bottom:8px;">✍️ ${esc(cl.examStyle)}</span>
+            <h2 style="margin-bottom:6px;">${esc(cl.title)}</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px;">${esc(cl.instruction)}</p>
+
+            <div class="cloze-passage">${htmlText}</div>
+
+            ${checked ? `
+              <div class="feedback-box ${correctCount >= 4 ? 'ok' : 'err'}" style="margin-top:16px;">
+                Resultado Cloze: <strong>${correctCount} / ${cl.blanks.length}</strong> (${Math.round((correctCount / cl.blanks.length) * 100)}%)
+              </div>
+              <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+                ${cl.blanks.map(b => {
+                  const ok = isBlankCorrect(b, vals[b.id]);
+                  return `
+                    <div style="font-size:0.88rem;padding:8px 12px;border-radius:8px;background:var(--surface-2);">
+                      <strong>[${b.id}] ${ok ? '✅' : '❌'} Respuesta: ${esc(b.answer)}</strong> · <span style="color:var(--text-muted);">${esc(b.explanation)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="clRetry">🔄 Repetir Cloze</button>
+                <button class="btn btn-secondary" onclick="App.openUnitCurrent()">Volver a la unidad</button>
+              </div>
+            ` : `
+              <div style="text-align:right;margin-top:18px;">
+                <button class="btn btn-primary" id="clCheck">Comprobar huecos</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      if (!checked) {
+        container.querySelectorAll('[data-bid]').forEach(el => {
+          const handler = () => { vals[Number(el.dataset.bid)] = el.value; };
+          el.onchange = handler;
+          el.oninput = handler;
+        });
+        document.getElementById('clCheck').onclick = () => {
+          checked = true;
+          let ok = 0;
+          cl.blanks.forEach(b => {
+            if (isBlankCorrect(b, vals[b.id])) ok++;
+            else StorageManager.addMistake(unit.id, 'Use of English', `${cl.title} [Hueco ${b.id}]`, b.answer, b.explanation, unit.cefr);
+          });
+          if (ok >= 4) StorageManager.markCompleted(unit.id, 'cloze');
+          StorageManager.addXP(ok * 8 + 10, `Cloze ${ok}/${cl.blanks.length}`);
+          draw();
+        };
+      } else {
+        document.getElementById('clRetry').onclick = () => { vals = {}; checked = false; draw(); };
+      }
+    }
+
+    draw();
+  }
+
+  /* ---------------------------------------------------------
+     13. LISTENING SITUACIONAL OFICIAL (CON TRANSCRIPCIÓN)
+     --------------------------------------------------------- */
+  function renderListeningExam(container, unit) {
+    const le = unit.listeningExam;
+    if (!le) return App.openUnitCurrent();
+    let answers = {};
+    let checked = false;
+    let showScript = false;
+
+    const fullAudioText = le.script.map(line => line.text).join('. ');
+
+    function draw() {
+      const total = le.questions.length;
+      const correctCount = checked ? le.questions.filter((q, i) => answers[i] === q.answer).length : 0;
+
+      container.innerHTML = `
+        <div class="exercise-shell">
+          ${headerHTML(unit, 'Listening Oficial')}
+          <div class="card" style="margin-bottom:16px;">
+            <span class="pill xp" style="margin-bottom:8px;">🎧 ${esc(le.examStyle)}</span>
+            <h2 style="margin-bottom:6px;">${esc(le.title)}</h2>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:14px;">${esc(le.context)}</p>
+
+            <div style="padding:18px;background:var(--surface-2);border-radius:14px;text-align:center;">
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="lePlay">🔊 Reproducir Audio (1x)</button>
+                <button class="btn btn-secondary" id="leSlow">🐢 Velocidad Lenta (0.72x)</button>
+                <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Parar</button>
+              </div>
+              <div style="margin-top:10px;">
+                <button class="btn btn-secondary btn-sm" id="leToggleScript">${showScript ? '🙈 Ocultar transcripción' : '📜 Ver transcripción (apoyo)'}</button>
+              </div>
+              ${showScript ? `
+                <div style="text-align:left;margin-top:14px;padding:12px;background:var(--surface);border-radius:10px;border:1px solid var(--border);font-size:0.9rem;">
+                  ${le.script.map(l => `<p style="margin-bottom:6px;"><strong>${esc(l.speaker)}:</strong> ${esc(l.text)}</p>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Preguntas de Listening (${total})</h3>
+            ${le.questions.map((q, qi) => `
+              <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <div style="font-weight:800;margin-bottom:8px;">${qi + 1}. ${esc(q.q)}</div>
+                <div class="options-list" style="margin:8px 0;">
+                  ${q.options.map((opt, oi) => {
+                    let cls = '';
+                    if (checked) {
+                      if (oi === q.answer) cls = 'correct';
+                      else if (answers[qi] === oi && oi !== q.answer) cls = 'wrong';
+                    } else if (answers[qi] === oi) {
+                      cls = 'selected-opt';
+                    }
+                    return `<button class="option-btn ${cls}" data-q="${qi}" data-o="${oi}" ${checked ? 'disabled' : ''}><span>${esc(opt)}</span></button>`;
+                  }).join('')}
+                </div>
+                ${checked ? `<div class="feedback-box ${answers[qi] === q.answer ? 'ok' : 'err'}" style="margin-top:8px;">${answers[qi] === q.answer ? '✅' : '❌'} ${esc(q.explanation)}</div>` : ''}
+              </div>
+            `).join('')}
+
+            ${checked ? `
+              <div class="feedback-box ${correctCount >= Math.ceil(total * 0.6) ? 'ok' : 'err'}" style="text-align:center;">
+                Resultado Listening: <strong>${correctCount} / ${total}</strong> (${Math.round((correctCount / total) * 100)}%)
+              </div>
+              <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="leRetry">🔄 Repetir</button>
+                <button class="btn btn-secondary" onclick="App.openUnitCurrent()">Volver a la unidad</button>
+              </div>
+            ` : `
+              <div style="text-align:right;">
+                <button class="btn btn-primary" id="leCheck" ${Object.keys(answers).length < total ? 'disabled' : ''}>Comprobar Listening</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('lePlay').onclick = () => AudioEngine.speak(fullAudioText, 0.96);
+      document.getElementById('leSlow').onclick = () => AudioEngine.speak(fullAudioText, 0.72);
+      document.getElementById('leToggleScript').onclick = () => { showScript = !showScript; draw(); };
+
+      if (!checked) {
+        document.querySelectorAll('.option-btn[data-q]').forEach(btn => {
+          btn.onclick = () => { answers[Number(btn.dataset.q)] = Number(btn.dataset.o); draw(); };
+        });
+        document.getElementById('leCheck').onclick = () => {
+          checked = true;
+          showScript = true;
+          let ok = 0;
+          le.questions.forEach((q, qi) => {
+            if (answers[qi] === q.answer) ok++;
+            else StorageManager.addMistake(unit.id, 'Listening Oficial', q.q, q.options[q.answer], q.explanation, unit.cefr);
+          });
+          if (ok >= Math.ceil(total * 0.6)) StorageManager.markCompleted(unit.id, 'listeningExam');
+          StorageManager.addXP(ok * 12 + 10, `Listening ${ok}/${total}`);
+          draw();
+        };
+      } else {
+        document.getElementById('leRetry').onclick = () => { answers = {}; checked = false; showScript = false; draw(); };
+      }
+    }
+
+    draw();
+  }
+
+  /* ---------------------------------------------------------
+     14. WRITING GUIADO OFICIAL (CONTADOR + CHECKLIST + MODELO)
+     --------------------------------------------------------- */
+  function renderWriting(container, unit) {
+    const wr = unit.writing;
+    if (!wr) return App.openUnitCurrent();
+    let draft = '';
+    let checks = wr.checklist.map(() => false);
+    let showModel = false;
+
+    function countWords(t) {
+      const m = t.trim().match(/\S+/g);
+      return m ? m.length : 0;
+    }
+
+    function draw() {
+      const wc = countWords(draft);
+      const inRange = wc >= wr.minWords && wc <= wr.maxWords;
+      const allChecked = checks.every(Boolean);
+
+      container.innerHTML = `
+        <div class="exercise-shell">
+          ${headerHTML(unit, 'Writing Guiado Oficial')}
+          <div class="card">
+            <span class="pill xp" style="margin-bottom:8px;">✉️ ${esc(wr.examStyle)}</span>
+            <h2 style="margin-bottom:6px;">${esc(wr.title)}</h2>
+            <p style="margin-bottom:12px;">${esc(wr.prompt)}</p>
+            <div style="padding:12px 14px;background:var(--primary-soft);border-radius:12px;font-size:0.88rem;margin-bottom:14px;">
+              <strong>💡 Consejo de examen:</strong> ${esc(wr.tips)}
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="font-size:0.88rem;">Lista de comprobación obligatoria (marca al incluir cada punto):</strong>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                ${wr.checklist.map((item, i) => `
+                  <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
+                    <input type="checkbox" data-chk="${i}" ${checks[i] ? 'checked' : ''} style="width:18px;height:18px;" />
+                    <span>${esc(item)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <textarea id="wrText" class="writing-area" rows="7" placeholder="Escribe tu respuesta en inglés aquí...">${esc(draft)}</textarea>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;">
+              <span class="pill" style="color:${inRange ? 'var(--success)' : 'var(--warning)'};">
+                📝 Palabras: <strong id="wrCount">${wc}</strong> (objetivo: ${wr.minWords}–${wr.maxWords})
+              </span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="wrModelBtn">${showModel ? '🙈 Ocultar modelo' : '👁️ Ver respuesta modelo'}</button>
+                <button class="btn btn-success btn-sm" id="wrComplete" ${wc < wr.minWords ? 'disabled' : ''}>✅ Completar Writing (+35 XP)</button>
+              </div>
+            </div>
+
+            ${showModel ? `
+              <div style="margin-top:16px;padding:16px;border-radius:12px;background:var(--success-soft);border:1.5px solid var(--success);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong>⭐ Respuesta Modelo Oficial (Nivel ${esc(unit.cefr)})</strong>
+                  <button class="btn btn-secondary btn-sm" id="wrSpeakModel">🔊 Escuchar modelo</button>
+                </div>
+                <div style="white-space:pre-line;font-weight:600;margin-bottom:10px;">${esc(wr.modelAnswer)}</div>
+                <div style="font-size:0.84rem;color:var(--text-muted);"><em>Traducción orientativa:</em> ${esc(wr.modelEs)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      const ta = document.getElementById('wrText');
+      ta.oninput = (e) => {
+        draft = e.target.value;
+        const c = countWords(draft);
+        document.getElementById('wrCount').textContent = c;
+        document.getElementById('wrComplete').disabled = c < wr.minWords;
+      };
+      container.querySelectorAll('[data-chk]').forEach(cb => {
+        cb.onchange = () => { checks[Number(cb.dataset.chk)] = cb.checked; };
+      });
+      document.getElementById('wrModelBtn').onclick = () => { showModel = !showModel; draw(); };
+      if (showModel) {
+        document.getElementById('wrSpeakModel').onclick = () => AudioEngine.speak(wr.modelAnswer, 0.94);
+      }
+      document.getElementById('wrComplete').onclick = () => {
+        StorageManager.markCompleted(unit.id, 'writing');
+        StorageManager.addXP(35, 'Writing oficial completado');
+        if (!showModel) {
+          showModel = true;
+          draw();
+        } else {
+          App.openUnit(unit.id);
+        }
+      };
+    }
+
+    draw();
+  }
+
   return {
     _activeCleanup: null,
     cleanup() {
@@ -1030,6 +1433,10 @@ window.ExerciseEngine = (function () {
     renderErrors,
     renderMatching,
     renderHangman,
-    renderSpeaking
+    renderSpeaking,
+    renderReading,
+    renderCloze,
+    renderListeningExam,
+    renderWriting
   };
 })();

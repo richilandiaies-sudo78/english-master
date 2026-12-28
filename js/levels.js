@@ -19,7 +19,7 @@ window.CEFR_LEVELS = [
     icon: '🧭',
     color: '#0891b2',
     gradient: 'linear-gradient(135deg, #0891b2 0%, #0284c7 55%, #0d9488 100%)',
-    description: 'Conversaciones cotidianas con pasado, futuro (going to / will), comparativos, invitaciones, trabajo y experiencias personales.',
+    description: '10 unidades completas + módulos oficiales Cambridge A2 Key (KET) y EOI: Reading, Use of English (Cloze), Listening situacional y Writing guiado.',
     plannedUnits: [
       { title: 'Recuerdos y Biografías', desc: 'Past Simple regular/irregular y anécdotas' },
       { title: 'Planes y Futuro', desc: 'Be going to, Present Continuous futuro y citas' },

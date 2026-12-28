@@ -19,6 +19,13 @@ window.App = (function () {
     { key: 'speaking', icon: '🎙️', title: 'Pronunciación', desc: 'Escucha y repite con micrófono' }
   ];
 
+  const OFFICIAL_ACTIVITIES = [
+    { key: 'reading', icon: '📄', title: 'Reading Oficial', desc: 'Textos auténticos Cambridge / EOI' },
+    { key: 'cloze', icon: '✍️', title: 'Use of English (Cloze)', desc: 'Huecos en contexto (MC y Open Cloze)' },
+    { key: 'listeningExam', icon: '🎧', title: 'Listening Oficial', desc: 'Diálogos y avisos reales con preguntas' },
+    { key: 'writing', icon: '✉️', title: 'Writing Guiado', desc: 'Redacción oficial con checklist y modelo' }
+  ];
+
   function esc(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -61,7 +68,7 @@ window.App = (function () {
   }
 
   function setTab(tab) {
-    ExerciseEngine.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
     currentTab = tab;
     currentUnitId = null;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -69,7 +76,7 @@ window.App = (function () {
   }
 
   function openUnit(unitId) {
-    ExerciseEngine.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
     currentUnitId = unitId;
     currentTab = 'unit';
     render();
@@ -81,7 +88,7 @@ window.App = (function () {
   }
 
   function startActivity(unitId, key) {
-    ExerciseEngine.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
     const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
     if (!unit) return;
     currentUnitId = unitId;
@@ -98,7 +105,11 @@ window.App = (function () {
       errors: ExerciseEngine.renderErrors,
       matching: ExerciseEngine.renderMatching,
       hangman: ExerciseEngine.renderHangman,
-      speaking: ExerciseEngine.renderSpeaking
+      speaking: ExerciseEngine.renderSpeaking,
+      reading: ExerciseEngine.renderReading,
+      cloze: ExerciseEngine.renderCloze,
+      listeningExam: ExerciseEngine.renderListeningExam,
+      writing: ExerciseEngine.renderWriting
     };
     if (map[key]) map[key](main, unit);
   }
@@ -162,7 +173,7 @@ window.App = (function () {
           ${nextUnit
             ? `<button class="btn btn-white" onclick="App.openUnit('${nextUnit.id}')">▶ Continuar ${cefrMeta.code} · Unidad ${nextUnit.number}</button>`
             : `<button class="btn btn-white" onclick="App.selectLevel('A1')">🌱 Practicar Nivel A1</button>`}
-          <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.setTab('srs')">🧠 Repaso Rápido SRS</button>
+          <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.setTab('exams')">🎓 Simulacros Cambridge / EOI</button>
         </div>
       </div>
 
@@ -183,7 +194,7 @@ window.App = (function () {
                 <div class="unit-sub">${esc(u.subtitle)}</div>
                 <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${u.color};"></div></div>
                 <div class="unit-meta">
-                  <span>${u.vocab.length} palabras · 10 actividades</span>
+                  <span>${u.vocab.length} palabras · ${StorageManager.getUnitActivityKeys(u).length} actividades</span>
                   <span style="color:${pct === 100 ? 'var(--success)' : 'var(--primary)'};">${pct}%</span>
                 </div>
               </div>
@@ -240,7 +251,25 @@ window.App = (function () {
         <div class="progress-bar" style="margin-top:14px;"><div class="progress-fill" style="width:${pct}%;background:${unit.color};"></div></div>
       </div>
 
-      <div class="activity-grid">
+      ${(unit.reading || unit.cloze || unit.listeningExam || unit.writing) ? `
+        <div class="activity-section-label">🎓 Preparación Oficial Cambridge & EOI (4 Pruebas)</div>
+        <div class="activity-grid" style="margin-top:10px;">
+          ${OFFICIAL_ACTIVITIES.filter(a => unit[a.key]).map(a => {
+            const done = StorageManager.isCompleted(unit.id, a.key);
+            return `
+              <div class="activity-card ${done ? 'done' : ''}" style="border-top:3px solid ${unit.color};" onclick="App.startActivity('${unit.id}','${a.key}')">
+                ${done ? '<span class="activity-done-badge">✓ Hecho</span>' : ''}
+                <div class="activity-icon">${a.icon}</div>
+                <div class="activity-title">${a.title}</div>
+                <div class="activity-desc">${a.desc}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="activity-section-label">🎮 Práctica Interactiva y Juegos (10 Modos)</div>
+      ` : ''}
+
+      <div class="activity-grid" style="margin-top:10px;">
         ${ACTIVITIES.map(a => {
           const done = StorageManager.isCompleted(unit.id, a.key);
           return `
@@ -563,6 +592,7 @@ window.App = (function () {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (currentTab === 'home') renderHome(main);
     else if (currentTab === 'unit') renderUnit(main);
+    else if (currentTab === 'exams') ExamCenter.renderCatalog(main);
     else if (currentTab === 'srs') renderSRS(main);
     else if (currentTab === 'mistakes') renderMistakes(main);
     else if (currentTab === 'progress') renderProgress(main);

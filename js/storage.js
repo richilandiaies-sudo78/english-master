@@ -1,6 +1,6 @@
 /* =========================================================
    storage.js - Persistent localStorage (A1 -> C2), XP, Streaks,
-                SRS, Mistakes Bank, Achievements & JSON Backup
+                SRS, Mistakes Bank, Official Exam Results & Backup
    ========================================================= */
 window.StorageManager = (function () {
   const KEY = 'english_master_cefr_v2';
@@ -20,6 +20,8 @@ window.StorageManager = (function () {
     srs: {},            // { "a1_unit01::Good morning": { level: 1, nextReview: 123456 } }
     mistakes: [],       // [{ id, unitId, cefr, type, prompt, correct, explanation, ts }]
     bestTimes: {},      // { "a1_unit01": 18.4 }
+    examResults: {},    // { "exam_ket_01": { bestPct: 88, grade: 'Merit', attempts: 2, lastDate: '...' } }
+    examHistory: [],    // [{ examId, title, board, pct, grade, date }]
     achievements: [],   // ['first_xp', ...]
     stats: {
       quizzesDone: 0,
@@ -27,7 +29,8 @@ window.StorageManager = (function () {
       errorsHunted: 0,
       matchesWon: 0,
       hangmanWon: 0,
-      cardsReviewed: 0
+      cardsReviewed: 0,
+      examsPassed: 0
     }
   };
 
@@ -40,7 +43,9 @@ window.StorageManager = (function () {
     { id: 'error_hunter', icon: '🕵️', title: 'Cazador de Errores', desc: 'Corrige 10 errores típicos' },
     { id: 'speed_demon', icon: '⚡', title: 'Reflejos Rápidos', desc: 'Gana Parejas en menos de 25 s' },
     { id: 'unit_master', icon: '🏅', title: 'Unidad Dominada', desc: 'Completa al 100% una unidad' },
-    { id: 'level_master', icon: '🎓', title: 'Nivel Superado', desc: 'Completa al 100% todas las unidades de un nivel' },
+    { id: 'first_exam', icon: '🎓', title: 'Apto Oficial', desc: 'Aprueba tu primer simulacro Cambridge o EOI' },
+    { id: 'exam_distinction', icon: '💎', title: 'Sobresaliente', desc: 'Obtén 90%+ (Distinction) en un simulacro oficial' },
+    { id: 'level_master', icon: '🏆', title: 'Nivel Superado', desc: 'Completa al 100% todas las unidades de un nivel' },
     { id: 'polyglot_xp', icon: '👑', title: 'Camino al C2', desc: 'Acumula 1500 XP totales' }
   ];
 
@@ -56,7 +61,6 @@ window.StorageManager = (function () {
         const legacy = localStorage.getItem(LEGACY_KEY);
         if (legacy) {
           const parsedOld = JSON.parse(legacy);
-          // Migrate old unit01 keys -> a1_unit01
           const migratedCompleted = {};
           Object.keys(parsedOld.completed || {}).forEach(k => {
             const nk = k.startsWith('unit') ? 'a1_' + k : k;
@@ -81,6 +85,8 @@ window.StorageManager = (function () {
       return {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
+        examResults: parsed.examResults || {},
+        examHistory: parsed.examHistory || [],
         stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
       };
     } catch (e) {
@@ -107,6 +113,34 @@ window.StorageManager = (function () {
     return getAllUnits()
       .filter(u => (u.cefr || 'A1').toUpperCase() === cefr.toUpperCase())
       .sort((a, b) => a.number - b.number);
+  }
+
+  const BASE_ACTIVITIES = ['grammar', 'flashcards', 'quiz', 'sentences', 'listening', 'roleplay', 'errors', 'matching', 'hangman', 'speaking'];
+
+  function getUnitActivityKeys(unitOrId) {
+    const unit = typeof unitOrId === 'string'
+      ? getAllUnits().find(u => u.id === unitOrId)
+      : unitOrId;
+    const keys = BASE_ACTIVITIES.slice();
+    if (unit) {
+      if (unit.reading) keys.push('reading');
+      if (unit.cloze) keys.push('cloze');
+      if (unit.listeningExam) keys.push('listeningExam');
+      if (unit.writing) keys.push('writing');
+    }
+    return keys;
+  }
+
+  function getUnitProgress(unitId) {
+    const keys = getUnitActivityKeys(unitId);
+    const done = keys.filter(k => state.completed[`${unitId}:${k}`]).length;
+    return Math.round((done / keys.length) * 100);
+  }
+
+  function getLevelProgress(cefr) {
+    const units = getUnitsByLevel(cefr);
+    if (!units.length) return 0;
+    return Math.round(units.reduce((acc, u) => acc + getUnitProgress(u.id), 0) / units.length);
   }
 
   function touchDaily() {
@@ -138,19 +172,6 @@ window.StorageManager = (function () {
     }
   }
 
-  const ACTIVITY_KEYS = ['grammar', 'flashcards', 'quiz', 'sentences', 'listening', 'roleplay', 'errors', 'matching', 'hangman', 'speaking'];
-
-  function getUnitProgress(unitId) {
-    const done = ACTIVITY_KEYS.filter(k => state.completed[`${unitId}:${k}`]).length;
-    return Math.round((done / ACTIVITY_KEYS.length) * 100);
-  }
-
-  function getLevelProgress(cefr) {
-    const units = getUnitsByLevel(cefr);
-    if (!units.length) return 0;
-    return Math.round(units.reduce((acc, u) => acc + getUnitProgress(u.id), 0) / units.length);
-  }
-
   function checkAchievements() {
     if (state.xp > 0) unlockAchievement('first_xp');
     if (state.todayXp >= state.dailyGoal) unlockAchievement('daily_goal');
@@ -158,6 +179,7 @@ window.StorageManager = (function () {
     if (state.stats.cardsReviewed >= 20) unlockAchievement('srs_20');
     if (state.stats.roleplaysDone >= 3) unlockAchievement('roleplay_3');
     if (state.stats.errorsHunted >= 10) unlockAchievement('error_hunter');
+    if (state.stats.examsPassed >= 1) unlockAchievement('first_exam');
     if (state.xp >= 1500) unlockAchievement('polyglot_xp');
 
     const all = getAllUnits();
@@ -193,6 +215,25 @@ window.StorageManager = (function () {
     return !!state.completed[`${unitId}:${activityKey}`];
   }
 
+  function recordExamResult(examId, title, board, pct, grade, passed) {
+    const prev = state.examResults[examId] || { bestPct: 0, grade: '', attempts: 0 };
+    const bestPct = Math.max(prev.bestPct, pct);
+    const bestGrade = pct >= prev.bestPct ? grade : prev.grade;
+    state.examResults[examId] = {
+      bestPct,
+      grade: bestGrade,
+      passed: prev.passed || passed,
+      attempts: prev.attempts + 1,
+      lastDate: todayStr()
+    };
+    state.examHistory.unshift({ examId, title, board, pct, grade, passed, date: todayStr() });
+    if (state.examHistory.length > 40) state.examHistory.pop();
+    if (passed) state.stats.examsPassed = (state.stats.examsPassed || 0) + 1;
+    if (pct >= 90) unlockAchievement('exam_distinction');
+    checkAchievements();
+    save();
+  }
+
   function recordSRS(unitId, wordEn, rating) {
     const key = `${unitId}::${wordEn}`;
     const prev = state.srs[key] || { level: 0, nextReview: 0 };
@@ -225,7 +266,7 @@ window.StorageManager = (function () {
     const id = `${unitId}:${type}:${correct}`;
     if (!state.mistakes.some(m => m.id === id)) {
       state.mistakes.unshift({ id, unitId, cefr, type, prompt, correct, explanation, ts: Date.now() });
-      if (state.mistakes.length > 150) state.mistakes.pop();
+      if (state.mistakes.length > 200) state.mistakes.pop();
       save();
       if (window.updateHUD) window.updateHUD();
     }
@@ -285,6 +326,8 @@ window.StorageManager = (function () {
     state = {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
+      examResults: parsed.examResults || {},
+      examHistory: parsed.examHistory || [],
       stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
     };
     save();
@@ -299,14 +342,15 @@ window.StorageManager = (function () {
   return {
     getState: () => state,
     ACHIEVEMENTS,
-    ACTIVITY_KEYS,
     getAllUnits,
     getUnitsByLevel,
+    getUnitActivityKeys,
     getUnitProgress,
     getLevelProgress,
     addXP,
     markCompleted,
     isCompleted,
+    recordExamResult,
     recordSRS,
     getSRS,
     addMistake,

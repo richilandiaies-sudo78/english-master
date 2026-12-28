@@ -769,3 +769,79 @@ input:focus, select:focus { border-color: var(--primary); }
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+
+/* =========================================================
+   Official Exam Modules: Reading, Cloze, Writing & Selected
+   ========================================================= */
+.option-btn.selected-opt {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.reading-passage {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  font-size: 0.98rem;
+  line-height: 1.72;
+}
+.cloze-passage {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  font-size: 1.02rem;
+  line-height: 2.25;
+}
+.cloze-select, .cloze-input {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  margin: 0 3px;
+  vertical-align: baseline;
+}
+.cloze-input {
+  width: 118px;
+  text-align: center;
+}
+.cloze-ok {
+  border-color: var(--success) !important;
+  background: var(--success-soft) !important;
+  color: var(--success) !important;
+}
+.cloze-err {
+  border-color: var(--danger) !important;
+  background: var(--danger-soft) !important;
+  color: var(--danger) !important;
+}
+.writing-area {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  resize: vertical;
+  outline: none;
+}
+.writing-area:focus {
+  border-color: var(--primary);
+}
+.activity-section-label {
+  margin-top: 22px;
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
