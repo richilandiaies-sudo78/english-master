@@ -509,21 +509,59 @@ window.ExerciseEngine = (function () {
   }
 
   /* ---------------------------------------------------------
-     6. SIMULADOR DE CONVERSACIONES (ROLEPLAY)
+     6. SIMULADOR DE CONVERSACIONES CON VOZ (ROLEPLAY PRO - A1/A2/B1)
      --------------------------------------------------------- */
   function renderRoleplay(container, unit) {
     const rp = unit.roleplay[0];
     let turnIdx = 0;
     let history = [];
     let showTrans = false;
+    let blindMode = false;
+    let speed = 0.96;
     let feedbackHtml = '';
+    let isListening = false;
+    let activeRec = null;
+    const canSpeak = AudioEngine.supportsRecognition();
+
+    function stopAll() {
+      AudioEngine.stop();
+      if (activeRec) { try { activeRec.stop(); } catch (e) {} activeRec = null; }
+      isListening = false;
+    }
 
     function pushNpc() {
       const t = rp.turns[turnIdx];
       history.push({ who: 'npc', en: t.npcEn, es: t.npcEs });
-      AudioEngine.speak(t.npcEn, 0.96);
+      AudioEngine.speak(t.npcEn, speed, 0);
     }
     pushNpc();
+
+    function similarity(a, b) {
+      const wa = norm(a).split(' ').filter(Boolean);
+      const wb = norm(b).split(' ').filter(Boolean);
+      if (!wa.length || !wb.length) return 0;
+      const hits = wa.filter(w => wb.includes(w)).length;
+      return hits / Math.max(wa.length, wb.length);
+    }
+
+    function selectOption(opt) {
+      if (opt.correct) {
+        history.push({ who: 'user', en: opt.en, es: opt.es });
+        feedbackHtml = `<div class="feedback-box ok" style="margin-bottom:12px;">✅ ${esc(opt.feedback)}</div>`;
+        turnIdx++;
+        if (turnIdx < rp.turns.length) {
+          pushNpc();
+        } else {
+          StorageManager.markCompleted(unit.id, 'roleplay');
+          StorageManager.incStat('roleplaysDone');
+          StorageManager.addXP(40, 'Conversación Roleplay superada');
+        }
+        draw();
+      } else {
+        feedbackHtml = `<div class="feedback-box err" style="margin-bottom:12px;">❌ ${esc(opt.feedback)} Intenta otra respuesta.</div>`;
+        draw();
+      }
+    }
 
     function draw() {
       const done = turnIdx >= rp.turns.length;
@@ -531,14 +569,20 @@ window.ExerciseEngine = (function () {
 
       container.innerHTML = `
         <div class="exercise-shell">
-          ${headerHTML(unit, 'Simulador Roleplay')}
+          ${headerHTML(unit, 'Conversación Roleplay (Voz)', 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
               <div>
                 <h3>🎭 ${esc(rp.title)}</h3>
                 <p style="font-size:0.86rem;color:var(--text-muted);">${esc(rp.scenario)}</p>
               </div>
-              <button class="btn btn-secondary btn-sm" id="rpTrans">${showTrans ? '🙈 Ocultar español' : '👁️ Ver traducción'}</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm ${speed < 0.8 ? 'btn-primary' : 'btn-secondary'}" data-spd="0.72">🐢 0.7x</button>
+                <button class="btn btn-sm ${speed >= 0.8 && speed <= 1.02 ? 'btn-primary' : 'btn-secondary'}" data-spd="0.96">🔊 1x</button>
+                <button class="btn btn-sm ${speed > 1.02 ? 'btn-primary' : 'btn-secondary'}" data-spd="1.12">⚡ 1.1x</button>
+                <button class="btn btn-secondary btn-sm" id="rpBlind">${blindMode ? '👁️ Mostrar texto' : '🎧 Modo Oído'}</button>
+                <button class="btn btn-secondary btn-sm" id="rpTrans">${showTrans ? '🙈 Sin español' : '🇪🇸 Traducción'}</button>
+              </div>
             </div>
 
             <div class="chat-box" id="rpChat">
@@ -547,8 +591,8 @@ window.ExerciseEngine = (function () {
                   <div class="chat-avatar">${m.who === 'npc' ? rp.npcAvatar : '🙋'}</div>
                   <div class="chat-bubble">
                     <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
-                      <strong>${esc(m.en)}</strong>
-                      <button class="icon-btn" style="width:28px;height:28px;font-size:0.8rem;" onclick="AudioEngine.speak('${esc(m.en).replace(/&#39;/g, "\\'")}')">🔊</button>
+                      <strong>${blindMode && m.who === 'npc' ? '<em>🎧 Escucha el audio del interlocutor...</em>' : esc(m.en)}</strong>
+                      <button class="icon-btn" style="width:28px;height:28px;font-size:0.8rem;" onclick="AudioEngine.speak('${esc(m.en).replace(/&#39;/g, "\\'")}', ${speed})">🔊</button>
                     </div>
                     ${showTrans ? `<div class="chat-es">${esc(m.es)}</div>` : ''}
                   </div>
@@ -561,20 +605,28 @@ window.ExerciseEngine = (function () {
             ${done ? `
               <div class="feedback-box ok" style="text-align:center;">
                 🎉 ¡Conversación completada con éxito! Has superado la situación real.
-                <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;">
-                  <button class="btn btn-primary btn-sm" id="rpRestart">🔄 Repetir diálogo</button>
-                  <button class="btn btn-secondary btn-sm" onclick="App.openUnitCurrent()">Volver</button>
+                <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="rpRestart">🔄 Repetir conversación</button>
+                  <button class="btn btn-secondary btn-sm" onclick="ExerciseEngine.cleanup(); App.openUnitCurrent()">Volver</button>
                 </div>
               </div>
             ` : `
-              <p style="font-size:0.85rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Elige tu respuesta para ${esc(rp.npcName)}:</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <p style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">Elige tu respuesta o respóndela en voz alta para ${esc(rp.npcName)}:</p>
+                ${canSpeak ? `
+                  <button class="btn btn-sm ${isListening ? 'btn-danger' : 'btn-primary'}" id="rpVoiceBtn">
+                    ${isListening ? '🔴 Escuchando tu respuesta...' : '🎙️ Responder hablando'}
+                  </button>
+                ` : ''}
+              </div>
               <div class="options-list" id="rpOpts">
                 ${currentTurn.options.map((o, i) => `
                   <button class="option-btn" data-i="${i}">
-                    <div>
+                    <div style="flex:1;">
                       <div>${esc(o.en)}</div>
                       ${showTrans ? `<div style="font-size:0.8rem;color:var(--text-muted);font-weight:500;">${esc(o.es)}</div>` : ''}
                     </div>
+                    <span class="icon-btn" style="width:30px;height:30px;font-size:0.78rem;" title="Escuchar opción" onclick="event.stopPropagation(); AudioEngine.speak('${esc(o.en).replace(/&#39;/g, "\\'")}', ${speed})">🔊</span>
                   </button>
                 `).join('')}
               </div>
@@ -586,37 +638,58 @@ window.ExerciseEngine = (function () {
       const chat = document.getElementById('rpChat');
       if (chat) chat.scrollTop = chat.scrollHeight;
 
+      container.querySelectorAll('[data-spd]').forEach(b => {
+        b.onclick = () => { speed = Number(b.dataset.spd); draw(); };
+      });
       document.getElementById('rpTrans').onclick = () => { showTrans = !showTrans; draw(); };
+      document.getElementById('rpBlind').onclick = () => { blindMode = !blindMode; draw(); };
 
       if (done) {
         document.getElementById('rpRestart').onclick = () => {
-          turnIdx = 0; history = []; feedbackHtml = ''; pushNpc(); draw();
+          stopAll(); turnIdx = 0; history = []; feedbackHtml = ''; pushNpc(); draw();
         };
       } else {
         document.querySelectorAll('#rpOpts .option-btn').forEach(btn => {
-          btn.onclick = () => {
-            const opt = currentTurn.options[Number(btn.dataset.i)];
-            if (opt.correct) {
-              history.push({ who: 'user', en: opt.en, es: opt.es });
-              feedbackHtml = `<div class="feedback-box ok" style="margin-bottom:12px;">✅ ${esc(opt.feedback)}</div>`;
-              turnIdx++;
-              if (turnIdx < rp.turns.length) {
-                pushNpc();
-              } else {
-                StorageManager.markCompleted(unit.id, 'roleplay');
-                StorageManager.incStat('roleplaysDone');
-                StorageManager.addXP(35, 'Roleplay superado');
-              }
-              draw();
-            } else {
-              feedbackHtml = `<div class="feedback-box err" style="margin-bottom:12px;">❌ ${esc(opt.feedback)} Intenta otra respuesta.</div>`;
-              draw();
-            }
-          };
+          btn.onclick = () => selectOption(currentTurn.options[Number(btn.dataset.i)]);
         });
+        const vBtn = document.getElementById('rpVoiceBtn');
+        if (vBtn) {
+          vBtn.onclick = () => {
+            if (isListening) { stopAll(); draw(); return; }
+            isListening = true;
+            draw();
+            activeRec = AudioEngine.listenOnce(
+              (transcript) => {
+                isListening = false;
+                activeRec = null;
+                let bestOpt = null;
+                let bestScore = 0;
+                currentTurn.options.forEach(o => {
+                  const sc = similarity(transcript, o.en);
+                  if (sc > bestScore) { bestScore = sc; bestOpt = o; }
+                });
+                if (bestOpt && bestScore >= 0.42) {
+                  feedbackHtml = `<div class="feedback-box ok" style="margin-bottom:10px;">🎙️ Escuché: "<strong>${esc(transcript)}</strong>" (${Math.round(bestScore * 100)}% coincidencia)</div>`;
+                  selectOption(bestOpt);
+                } else {
+                  feedbackHtml = `<div class="feedback-box err" style="margin-bottom:10px;">🎙️ Escuché: "<strong>${esc(transcript)}</strong>". Intenta leer en voz alta una de las respuestas de abajo (puedes escucharla primero con 🔊).</div>`;
+                  draw();
+                }
+              },
+              (err) => {
+                isListening = false;
+                activeRec = null;
+                feedbackHtml = `<div class="feedback-box err" style="margin-bottom:10px;">⚠️ ${esc(err)}</div>`;
+                draw();
+              },
+              () => { isListening = false; }
+            );
+          };
+        }
       }
     }
 
+    window.ExerciseEngine._activeCleanup = stopAll;
     draw();
   }
 
@@ -920,24 +993,49 @@ window.ExerciseEngine = (function () {
   }
 
   /* ---------------------------------------------------------
-     10. PRÁCTICA DE PRONUNCIACIÓN (SPEAKING)
+     10. SHADOWING PRO Y PRONUNCIACIÓN (GRABADORA + DIFF PALABRA A PALABRA)
      --------------------------------------------------------- */
   function renderSpeaking(container, unit) {
     const items = unit.listening;
     let idx = 0;
     let passed = 0;
     let isListening = false;
+    let isRecording = false;
+    let recorder = null;
+    let myAudioUrl = null;
     const supported = AudioEngine.supportsRecognition();
+    const canRecord = AudioEngine.supportsRecording();
 
-    function draw(statusMsg = '', statusType = '') {
+    function stopAll() {
+      AudioEngine.stop();
+      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
+      isListening = false;
+      isRecording = false;
+    }
+
+    function wordDiffHTML(targetStr, spokenStr) {
+      const spokenSet = new Set(norm(spokenStr).split(' ').filter(Boolean));
+      const words = targetStr.split(' ');
+      let hits = 0;
+      const html = words.map(w => {
+        const clean = norm(w);
+        const ok = !clean || spokenSet.has(clean);
+        if (ok && clean) hits++;
+        return `<span class="word-diff ${ok ? 'ok' : 'miss'}">${esc(w)}</span>`;
+      }).join(' ');
+      const totalClean = words.filter(w => norm(w)).length || 1;
+      return { html, pct: Math.round((hits / totalClean) * 100) };
+    }
+
+    function draw(statusHTML = '', statusType = '') {
       if (idx >= items.length) {
         StorageManager.markCompleted(unit.id, 'speaking');
-        StorageManager.addXP(30, 'Pronunciación practicada');
+        StorageManager.addXP(35, 'Shadowing y Pronunciación');
         container.innerHTML = `
           <div class="exercise-shell card" style="text-align:center;padding:36px;">
             <div style="font-size:3rem;">🎙️🌟</div>
-            <h2 style="margin:10px 0;">¡Sesión de Pronunciación completada!</h2>
-            <p style="color:var(--text-muted);margin-bottom:20px;">Hablar en voz alta desde el nivel A1 elimina el miedo a conversar.</p>
+            <h2 style="margin:10px 0;">¡Sesión de Shadowing completada!</h2>
+            <p style="color:var(--text-muted);margin-bottom:20px;">Repetir en voz alta y escucharte a ti mismo es el método más rápido para soltarte al hablar.</p>
             <button class="btn btn-primary" onclick="App.openUnitCurrent()">Volver a la unidad</button>
           </div>
         `;
@@ -947,31 +1045,48 @@ window.ExerciseEngine = (function () {
       const item = items[idx];
       container.innerHTML = `
         <div class="exercise-shell">
-          ${headerHTML(unit, 'Práctica de Pronunciación')}
+          ${headerHTML(unit, 'Shadowing Pro y Pronunciación', 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
           <div class="card" style="text-align:center;">
             <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:6px;">Frase ${idx + 1} de ${items.length}</div>
             <div class="progress-bar" style="margin-bottom:18px;"><div class="progress-fill" style="width:${Math.round((idx / items.length) * 100)}%"></div></div>
 
-            <p style="font-size:0.86rem;color:var(--text-muted);">Escucha primero y luego repite en voz alta:</p>
-            <h2 style="font-size:1.45rem;margin:12px 0 6px;">"${esc(item.en)}"</h2>
+            <p style="font-size:0.86rem;color:var(--text-muted);">1. Escucha el modelo · 2. Repite con el micrófono o grábate para compararte:</p>
+            <h2 style="font-size:1.42rem;margin:12px 0 6px;">"${esc(item.en)}"</h2>
             <p style="color:var(--text-muted);margin-bottom:18px;">${esc(item.es)}</p>
 
-            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
-              <button class="btn btn-secondary" id="spListen">🔊 Escuchar modelo</button>
-              <button class="btn btn-secondary" id="spSlow">🐢 Lento</button>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
+              <button class="btn btn-secondary btn-sm" id="spSlow">🐢 Lento (0.7x)</button>
+              <button class="btn btn-secondary btn-sm" id="spListen">🔊 Natural (1x)</button>
+              <button class="btn btn-secondary btn-sm" id="spFast">⚡ Nativo (1.15x)</button>
             </div>
 
-            ${supported ? `
-              <button class="btn ${isListening ? 'btn-danger' : 'btn-primary'}" id="spMic" style="padding:14px 26px;font-size:1rem;">
-                ${isListening ? '🔴 Escuchando... habla ahora' : '🎙️ Pulsar para hablar'}
-              </button>
-            ` : `
-              <div class="feedback-box err" style="margin-bottom:12px;">
-                Tu navegador actual no soporta reconocimiento de voz por micrófono (funciona en Chrome y Edge). ¡Aun así puedes escuchar y repetir en voz alta!
-              </div>
-            `}
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+              ${supported ? `
+                <button class="btn ${isListening ? 'btn-danger' : 'btn-primary'}" id="spMic" style="padding:12px 22px;">
+                  ${isListening ? '🔴 Escuchando... habla ahora' : '🎙️ Evaluar pronunciación'}
+                </button>
+              ` : ''}
+              ${canRecord ? `
+                <button class="btn ${isRecording ? 'btn-danger' : 'btn-secondary'}" id="spRec">
+                  ${isRecording ? '⏹ Detener grabación' : '⏺ Grabar mi voz'}
+                </button>
+              ` : ''}
+            </div>
 
-            ${statusMsg ? `<div class="feedback-box ${statusType}" style="margin-top:16px;">${statusMsg}</div>` : ''}
+            ${!supported ? `
+              <div class="feedback-box err" style="margin-bottom:12px;">
+                Tu navegador actual no soporta reconocimiento automático (usa Chrome o Edge), pero puedes usar la grabadora local y escuchar el modelo.
+              </div>
+            ` : ''}
+
+            ${myAudioUrl ? `
+              <div style="margin:12px auto;max-width:420px;padding:10px 14px;background:var(--surface-2);border-radius:12px;">
+                <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">🎧 Tu grabación (compárala con el modelo 🔊):</div>
+                <audio controls src="${myAudioUrl}" style="width:100%;height:36px;"></audio>
+              </div>
+            ` : ''}
+
+            ${statusHTML ? `<div class="feedback-box ${statusType}" style="margin-top:14px;">${statusHTML}</div>` : ''}
 
             <div style="margin-top:18px;">
               <button class="btn btn-success btn-sm" id="spNext">Siguiente frase →</button>
@@ -980,9 +1095,36 @@ window.ExerciseEngine = (function () {
         </div>
       `;
 
-      document.getElementById('spListen').onclick = () => AudioEngine.speak(item.en, 1.0);
-      document.getElementById('spSlow').onclick = () => AudioEngine.speak(item.en, 0.68);
-      document.getElementById('spNext').onclick = () => { idx++; draw(); };
+      document.getElementById('spSlow').onclick = () => AudioEngine.speak(item.en, 0.72);
+      document.getElementById('spListen').onclick = () => AudioEngine.speak(item.en, 0.98);
+      document.getElementById('spFast').onclick = () => AudioEngine.speak(item.en, 1.15);
+      document.getElementById('spNext').onclick = () => {
+        stopAll();
+        if (myAudioUrl) { URL.revokeObjectURL(myAudioUrl); myAudioUrl = null; }
+        idx++;
+        draw();
+      };
+
+      if (canRecord) {
+        document.getElementById('spRec').onclick = async () => {
+          if (isRecording && recorder) {
+            recorder.stop();
+            isRecording = false;
+            return;
+          }
+          isRecording = true;
+          draw(statusHTML, statusType);
+          recorder = await AudioEngine.startRecording(
+            (url) => {
+              if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
+              myAudioUrl = url;
+              isRecording = false;
+              draw(statusHTML, statusType);
+            },
+            (err) => { isRecording = false; draw(`⚠️ ${esc(err)}`, 'err'); }
+          );
+        };
+      }
 
       if (supported) {
         document.getElementById('spMic').onclick = () => {
@@ -992,16 +1134,14 @@ window.ExerciseEngine = (function () {
           AudioEngine.listenOnce(
             (transcript) => {
               isListening = false;
-              const targetWords = norm(item.en).split(' ');
-              const spokenWords = norm(transcript).split(' ');
-              const matches = targetWords.filter(w => spokenWords.includes(w)).length;
-              const ratio = Math.round((matches / targetWords.length) * 100);
-              if (ratio >= 65) {
-                passed++;
-                draw(`✅ ¡Muy bien! Escuché: "<strong>${esc(transcript)}</strong>" (${ratio}% coincidencia)`, 'ok');
-              } else {
-                draw(`🔄 Escuché: "<strong>${esc(transcript)}</strong>" (${ratio}%). Escucha de nuevo el modelo e inténtalo otra vez.`, 'err');
-              }
+              const diff = wordDiffHTML(item.en, transcript);
+              const detail = `
+                <div style="margin-bottom:8px;">${diff.pct >= 70 ? '✅ ¡Gran pronunciación!' : '🔄 Sigue afinando las palabras en rojo:'} <strong>${diff.pct}%</strong></div>
+                <div style="margin-bottom:8px;line-height:2;">${diff.html}</div>
+                <div style="font-size:0.82rem;opacity:0.85;">Lo que captó el micrófono: "${esc(transcript)}"</div>
+              `;
+              if (diff.pct >= 70) passed++;
+              draw(detail, diff.pct >= 70 ? 'ok' : 'err');
             },
             (err) => { isListening = false; draw(`⚠️ ${esc(err)}`, 'err'); },
             () => { isListening = false; }
@@ -1010,9 +1150,9 @@ window.ExerciseEngine = (function () {
       }
     }
 
+    window.ExerciseEngine._activeCleanup = stopAll;
     draw();
   }
-
 
   /* ---------------------------------------------------------
      11. READING OFICIAL (CAMBRIDGE / EOI)
@@ -1212,7 +1352,7 @@ window.ExerciseEngine = (function () {
   }
 
   /* ---------------------------------------------------------
-     13. LISTENING SITUACIONAL OFICIAL (CON TRANSCRIPCIÓN)
+     13. LISTENING SITUACIONAL OFICIAL (MULTI-VOZ + 3 VELOCIDADES)
      --------------------------------------------------------- */
   function renderListeningExam(container, unit) {
     const le = unit.listeningExam;
@@ -1220,8 +1360,32 @@ window.ExerciseEngine = (function () {
     let answers = {};
     let checked = false;
     let showScript = false;
+    let activeLine = -1;
+    let activeSpeaker = '';
 
-    const fullAudioText = le.script.map(line => line.text).join('. ');
+    function stopAudio() {
+      AudioEngine.stop();
+      activeLine = -1;
+      activeSpeaker = '';
+    }
+
+    function playDialogue(rate) {
+      AudioEngine.speakDialogue(
+        le.script,
+        rate,
+        (lineIdx, speaker) => {
+          activeLine = lineIdx;
+          activeSpeaker = speaker || '';
+          const statusEl = document.getElementById('leSpeakerStatus');
+          if (statusEl) {
+            statusEl.textContent = lineIdx >= 0 ? `🎙️ Hablando: ${speaker}...` : '✅ Audio finalizado';
+          }
+          container.querySelectorAll('.script-line').forEach((el, i) => {
+            el.classList.toggle('active-line', i === lineIdx);
+          });
+        }
+      );
+    }
 
     function draw() {
       const total = le.questions.length;
@@ -1229,24 +1393,33 @@ window.ExerciseEngine = (function () {
 
       container.innerHTML = `
         <div class="exercise-shell">
-          ${headerHTML(unit, 'Listening Oficial')}
+          ${headerHTML(unit, 'Listening Oficial (Multi-Voz)', 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
           <div class="card" style="margin-bottom:16px;">
             <span class="pill xp" style="margin-bottom:8px;">🎧 ${esc(le.examStyle)}</span>
             <h2 style="margin-bottom:6px;">${esc(le.title)}</h2>
             <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:14px;">${esc(le.context)}</p>
 
             <div style="padding:18px;background:var(--surface-2);border-radius:14px;text-align:center;">
-              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                <button class="btn btn-primary" id="lePlay">🔊 Reproducir Audio (1x)</button>
-                <button class="btn btn-secondary" id="leSlow">🐢 Velocidad Lenta (0.72x)</button>
-                <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Parar</button>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="leSlow">🐢 Lento (0.72x)</button>
+                <button class="btn btn-primary btn-sm" id="lePlay">🔊 Natural (0.96x)</button>
+                <button class="btn btn-secondary btn-sm" id="leFast">⚡ Nativo (1.15x)</button>
+                <button class="btn btn-secondary btn-sm" id="leStop">⏹ Parar</button>
               </div>
-              <div style="margin-top:10px;">
+              <div id="leSpeakerStatus" style="font-size:0.84rem;font-weight:700;color:var(--primary);margin-top:10px;min-height:20px;">
+                ${activeLine >= 0 ? `🎙️ Hablando: ${esc(activeSpeaker)}...` : 'Pulsa reproducir (escucha 2 veces como en el examen oficial)'}
+              </div>
+              <div style="margin-top:8px;">
                 <button class="btn btn-secondary btn-sm" id="leToggleScript">${showScript ? '🙈 Ocultar transcripción' : '📜 Ver transcripción (apoyo)'}</button>
               </div>
               ${showScript ? `
                 <div style="text-align:left;margin-top:14px;padding:12px;background:var(--surface);border-radius:10px;border:1px solid var(--border);font-size:0.9rem;">
-                  ${le.script.map(l => `<p style="margin-bottom:6px;"><strong>${esc(l.speaker)}:</strong> ${esc(l.text)}</p>`).join('')}
+                  ${le.script.map((l, i) => `
+                    <div class="script-line ${i === activeLine ? 'active-line' : ''}" style="padding:6px 8px;border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                      <div><strong>${esc(l.speaker)}:</strong> ${esc(l.text)}</div>
+                      <button class="icon-btn" style="width:28px;height:28px;font-size:0.78rem;flex-shrink:0;" onclick="AudioEngine.speak('${esc(l.text).replace(/&#39;/g, "\\'")}', 0.92, ${i})">🔊</button>
+                    </div>
+                  `).join('')}
                 </div>
               ` : ''}
             </div>
@@ -1279,7 +1452,7 @@ window.ExerciseEngine = (function () {
               </div>
               <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
                 <button class="btn btn-primary" id="leRetry">🔄 Repetir</button>
-                <button class="btn btn-secondary" onclick="App.openUnitCurrent()">Volver a la unidad</button>
+                <button class="btn btn-secondary" onclick="ExerciseEngine.cleanup(); App.openUnitCurrent()">Volver a la unidad</button>
               </div>
             ` : `
               <div style="text-align:right;">
@@ -1290,8 +1463,10 @@ window.ExerciseEngine = (function () {
         </div>
       `;
 
-      document.getElementById('lePlay').onclick = () => AudioEngine.speak(fullAudioText, 0.96);
-      document.getElementById('leSlow').onclick = () => AudioEngine.speak(fullAudioText, 0.72);
+      document.getElementById('leSlow').onclick = () => playDialogue(0.72);
+      document.getElementById('lePlay').onclick = () => playDialogue(0.96);
+      document.getElementById('leFast').onclick = () => playDialogue(1.15);
+      document.getElementById('leStop').onclick = () => { stopAudio(); draw(); };
       document.getElementById('leToggleScript').onclick = () => { showScript = !showScript; draw(); };
 
       if (!checked) {
@@ -1299,6 +1474,7 @@ window.ExerciseEngine = (function () {
           btn.onclick = () => { answers[Number(btn.dataset.q)] = Number(btn.dataset.o); draw(); };
         });
         document.getElementById('leCheck').onclick = () => {
+          stopAudio();
           checked = true;
           showScript = true;
           let ok = 0;
@@ -1311,10 +1487,11 @@ window.ExerciseEngine = (function () {
           draw();
         };
       } else {
-        document.getElementById('leRetry').onclick = () => { answers = {}; checked = false; showScript = false; draw(); };
+        document.getElementById('leRetry').onclick = () => { stopAudio(); answers = {}; checked = false; showScript = false; draw(); };
       }
     }
 
+    window.ExerciseEngine._activeCleanup = stopAudio;
     draw();
   }
 
@@ -1416,6 +1593,221 @@ window.ExerciseEngine = (function () {
     draw();
   }
 
+
+  /* ---------------------------------------------------------
+     15. LABORATORIO ORAL OFICIAL B1 (ENTREVISTA + MONÓLOGO CRONOMETRADO)
+     --------------------------------------------------------- */
+  function renderSpeakingExam(container, unit) {
+    const sp = unit.speakingExam;
+    if (!sp) return App.openUnitCurrent();
+    let mode = 'interview';
+    let qIdx = 0;
+    let isRecording = false;
+    let transcript = '';
+    let audioUrl = null;
+    let activeRec = null;
+    let mediaRec = null;
+    let monoTimer = null;
+    let monoLeft = sp.monologue ? sp.monologue.durationSec : 60;
+    let showModel = false;
+
+    const canSR = AudioEngine.supportsRecognition();
+    const canRec = AudioEngine.supportsRecording();
+
+    function stopAll() {
+      AudioEngine.stop();
+      if (activeRec) { try { activeRec.stop(); } catch (e) {} activeRec = null; }
+      if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); } catch (e) {} }
+      if (monoTimer) { clearInterval(monoTimer); monoTimer = null; }
+      isRecording = false;
+    }
+
+    function countWords(t) {
+      const m = (t || '').trim().match(/\S+/g);
+      return m ? m.length : 0;
+    }
+
+    async function toggleSpeak(isMonologue) {
+      if (isRecording) {
+        stopAll();
+        draw();
+        return;
+      }
+      transcript = '';
+      if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+      isRecording = true;
+
+      if (isMonologue && sp.monologue) {
+        monoLeft = sp.monologue.durationSec;
+        monoTimer = setInterval(() => {
+          monoLeft--;
+          const tEl = document.getElementById('spMonoTimer');
+          if (tEl) tEl.textContent = `${Math.max(0, monoLeft)} s`;
+          if (monoLeft <= 0) {
+            stopAll();
+            if (window.showToast) window.showToast('⏰ ¡Tiempo de monólogo completado!');
+            draw();
+          }
+        }, 1000);
+      }
+
+      if (canRec) {
+        mediaRec = await AudioEngine.startRecording((url) => {
+          audioUrl = url;
+          draw();
+        });
+      }
+
+      if (canSR) {
+        activeRec = AudioEngine.listenContinuous(
+          (liveText) => {
+            transcript = liveText;
+            const liveBox = document.getElementById('spLiveTranscript');
+            if (liveBox) liveBox.textContent = liveText || 'Escuchando...';
+            const wcEl = document.getElementById('spLiveWords');
+            if (wcEl) wcEl.textContent = countWords(liveText);
+          },
+          (err) => { if (window.showToast) window.showToast(err); },
+          () => { isRecording = false; }
+        );
+      }
+
+      draw();
+    }
+
+    function draw() {
+      const wc = countWords(transcript);
+      const q = sp.interview[qIdx] || sp.interview[0];
+      const mono = sp.monologue;
+
+      let analyzerHTML = '';
+      if (transcript && !isRecording) {
+        const targetWords = mode === 'interview' ? (q.keywords || []) : (mono.connectors || []);
+        const low = transcript.toLowerCase();
+        const used = targetWords.filter(k => low.includes(k.toLowerCase()));
+        const minTarget = mode === 'interview' ? 18 : 45;
+        analyzerHTML = `
+          <div class="feedback-box ${wc >= minTarget ? 'ok' : 'err'}" style="text-align:left;margin-top:14px;">
+            <div style="font-weight:800;margin-bottom:6px;">
+              📊 Análisis B1 de tu intervención: <strong>${wc} palabras</strong> ${wc >= minTarget ? '✅ (Buena extensión)' : `(intenta hablar al menos ${minTarget} palabras)`}
+            </div>
+            <div style="font-size:0.86rem;">
+              Conectores / palabras clave usadas (${used.length}/${targetWords.length}):
+              ${targetWords.map(k => `<span class="word-diff ${low.includes(k.toLowerCase()) ? 'ok' : 'neutral'}">${esc(k)}</span>`).join(' ')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="exercise-shell">
+          ${headerHTML(unit, 'Laboratorio Oral Oficial B1', 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+              <span class="pill xp">🗣️ ${esc(sp.examStyle)}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm ${mode === 'interview' ? 'btn-primary' : 'btn-secondary'}" id="spTabInt">🎤 Parte 1: Entrevista</button>
+                <button class="btn btn-sm ${mode === 'monologue' ? 'btn-primary' : 'btn-secondary'}" id="spTabMono">⏱️ Parte 2: Monólogo</button>
+              </div>
+            </div>
+
+            ${mode === 'interview' ? `
+              <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:6px;">Pregunta del examinador ${qIdx + 1} de ${sp.interview.length}</div>
+              <div style="padding:18px;background:var(--surface-2);border-radius:14px;margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                  <div>
+                    <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">"${esc(q.q)}"</div>
+                    <div style="font-size:0.86rem;color:var(--text-muted);">${esc(q.es)}</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="spAskAudio">🔊 Escuchar pregunta</button>
+                </div>
+                <div style="margin-top:10px;font-size:0.82rem;color:var(--text-muted);">
+                  <strong>Ideas / conectores B1 recomendados:</strong> ${q.keywords.map(k => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(k)}</span>`).join('')}
+                </div>
+              </div>
+            ` : `
+              <div style="padding:18px;background:var(--surface-2);border-radius:14px;margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                  <h3>${esc(mono.title)}</h3>
+                  <span class="pill streak">⏱️ <span id="spMonoTimer">${monoLeft} s</span></span>
+                </div>
+                <p style="font-size:0.92rem;margin-bottom:10px;">${esc(mono.prompt)}</p>
+                <ul style="margin:0 0 10px 20px;font-size:0.88rem;color:var(--text-muted);">
+                  ${mono.points.map(pt => `<li style="margin-bottom:4px;">${esc(pt)}</li>`).join('')}
+                </ul>
+                <div style="font-size:0.82rem;color:var(--text-muted);">
+                  <strong>Conectores B1 objetivo:</strong> ${mono.connectors.map(c => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(c)}</span>`).join('')}
+                </div>
+              </div>
+            `}
+
+            <div style="text-align:center;margin:16px 0;">
+              <button class="btn ${isRecording ? 'btn-danger' : 'btn-primary'}" id="spStartStop" style="padding:14px 28px;font-size:1rem;">
+                ${isRecording ? '⏹ Detener y analizar respuesta' : (mode === 'interview' ? '🎙️ Responder al examinador' : '🎙️ Empezar monólogo cronometrado')}
+              </button>
+            </div>
+
+            <div style="padding:14px;border-radius:12px;border:1.5px dashed var(--border);background:var(--surface-2);min-height:74px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">
+                <span>Transcripción en vivo de tu respuesta:</span>
+                <span>Palabras: <strong id="spLiveWords">${wc}</strong></span>
+              </div>
+              <div id="spLiveTranscript" style="font-size:0.96rem;">${transcript ? esc(transcript) : '<span style="color:var(--text-muted);">Pulsa el micrófono y habla en inglés con naturalidad...</span>'}</div>
+            </div>
+
+            ${audioUrl ? `
+              <div style="margin-top:14px;padding:12px 14px;background:var(--primary-soft);border-radius:12px;">
+                <div style="font-size:0.82rem;font-weight:800;color:var(--primary);margin-bottom:6px;">🎧 Escucha tu propia grabación:</div>
+                <audio controls src="${audioUrl}" style="width:100%;height:38px;"></audio>
+              </div>
+            ` : ''}
+
+            ${analyzerHTML}
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;">
+              <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : '⭐ Ver y escuchar respuesta modelo B1'}</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${mode === 'interview' && qIdx < sp.interview.length - 1 ? `<button class="btn btn-primary btn-sm" id="spNextQ">Siguiente pregunta →</button>` : ''}
+                <button class="btn btn-success btn-sm" id="spDoneBtn">✅ Completar Speaking Lab (+45 XP)</button>
+              </div>
+            </div>
+
+            ${showModel ? `
+              <div style="margin-top:14px;padding:16px;border-radius:12px;background:var(--success-soft);border:1.5px solid var(--success);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong>⭐ Respuesta Modelo B1</strong>
+                  <button class="btn btn-secondary btn-sm" id="spModelAudio">🔊 Escuchar modelo</button>
+                </div>
+                <div style="font-weight:600;line-height:1.6;">${esc(mode === 'interview' ? q.model : mono.model)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('spTabInt').onclick = () => { stopAll(); mode = 'interview'; showModel = false; transcript = ''; draw(); };
+      document.getElementById('spTabMono').onclick = () => { stopAll(); mode = 'monologue'; showModel = false; transcript = ''; monoLeft = mono.durationSec; draw(); };
+      const askBtn = document.getElementById('spAskAudio');
+      if (askBtn) askBtn.onclick = () => AudioEngine.speak(q.q, 0.94);
+      document.getElementById('spStartStop').onclick = () => toggleSpeak(mode === 'monologue');
+      document.getElementById('spShowModel').onclick = () => { showModel = !showModel; draw(); };
+      if (showModel) {
+        document.getElementById('spModelAudio').onclick = () => AudioEngine.speak(mode === 'interview' ? q.model : mono.model, 0.94);
+      }
+      const nq = document.getElementById('spNextQ');
+      if (nq) nq.onclick = () => { stopAll(); qIdx++; transcript = ''; showModel = false; if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; } draw(); };
+      document.getElementById('spDoneBtn').onclick = () => {
+        stopAll();
+        StorageManager.markCompleted(unit.id, 'speakingExam');
+        StorageManager.addXP(45, 'Laboratorio Oral B1 completado');
+        App.openUnit(unit.id);
+      };
+    }
+
+    window.ExerciseEngine._activeCleanup = stopAll;
+    draw();
+  }
+
   return {
     _activeCleanup: null,
     cleanup() {
@@ -1437,6 +1829,7 @@ window.ExerciseEngine = (function () {
     renderReading,
     renderCloze,
     renderListeningExam,
-    renderWriting
+    renderWriting,
+    renderSpeakingExam
   };
 })();

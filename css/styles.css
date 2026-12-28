@@ -845,3 +845,35 @@ input:focus, select:focus { border-color: var(--primary); }
   letter-spacing: 0.06em;
   color: var(--primary);
 }
+
+
+/* =========================================================
+   Speaking Pro Word-Diff & Active Multi-Voice Script Line
+   ========================================================= */
+.word-diff {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 2px;
+}
+.word-diff.ok {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+.word-diff.miss {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.word-diff.neutral {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.script-line.active-line {
+  background: var(--primary-soft);
+  border-left: 3px solid var(--primary);
+}

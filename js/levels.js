@@ -38,7 +38,7 @@ window.CEFR_LEVELS = [
     icon: '🚀',
     color: '#059669',
     gradient: 'linear-gradient(135deg, #059669 0%, #10b981 55%, #0284c7 100%)',
-    description: 'Desenvuélvete con autonomía en viajes, entrevistas, debates cotidianos, condicionales, phrasal verbs y narración fluida.',
+    description: '10 unidades completas + Laboratorio Oral B1 (entrevista y monólogo con grabadora), Listening multi-voz con distractores y 6 simulacros Cambridge PET & EOI B1.',
     plannedUnits: [
       { title: 'Entrevista de Trabajo', desc: 'Present Perfect vs Past Simple, logros y CV' },
       { title: 'Debates y Opiniones', desc: 'Conectores (however, although) y argumentación' },

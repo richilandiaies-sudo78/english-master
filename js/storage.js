@@ -127,6 +127,7 @@ window.StorageManager = (function () {
       if (unit.cloze) keys.push('cloze');
       if (unit.listeningExam) keys.push('listeningExam');
       if (unit.writing) keys.push('writing');
+      if (unit.speakingExam) keys.push('speakingExam');
     }
     return keys;
   }

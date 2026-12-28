@@ -23,7 +23,8 @@ window.App = (function () {
     { key: 'reading', icon: '📄', title: 'Reading Oficial', desc: 'Textos auténticos Cambridge / EOI' },
     { key: 'cloze', icon: '✍️', title: 'Use of English (Cloze)', desc: 'Huecos en contexto (MC y Open Cloze)' },
     { key: 'listeningExam', icon: '🎧', title: 'Listening Oficial', desc: 'Diálogos y avisos reales con preguntas' },
-    { key: 'writing', icon: '✉️', title: 'Writing Guiado', desc: 'Redacción oficial con checklist y modelo' }
+    { key: 'writing', icon: '✉️', title: 'Writing Guiado', desc: 'Redacción oficial con checklist y modelo' },
+    { key: 'speakingExam', icon: '🗣️', title: 'Laboratorio Oral B1', desc: 'Entrevista + Monólogo con micrófono y grabadora' }
   ];
 
   function esc(str) {
@@ -109,7 +110,8 @@ window.App = (function () {
       reading: ExerciseEngine.renderReading,
       cloze: ExerciseEngine.renderCloze,
       listeningExam: ExerciseEngine.renderListeningExam,
-      writing: ExerciseEngine.renderWriting
+      writing: ExerciseEngine.renderWriting,
+      speakingExam: ExerciseEngine.renderSpeakingExam
     };
     if (map[key]) map[key](main, unit);
   }
@@ -251,8 +253,8 @@ window.App = (function () {
         <div class="progress-bar" style="margin-top:14px;"><div class="progress-fill" style="width:${pct}%;background:${unit.color};"></div></div>
       </div>
 
-      ${(unit.reading || unit.cloze || unit.listeningExam || unit.writing) ? `
-        <div class="activity-section-label">🎓 Preparación Oficial Cambridge & EOI (4 Pruebas)</div>
+      ${(unit.reading || unit.cloze || unit.listeningExam || unit.writing || unit.speakingExam) ? `
+        <div class="activity-section-label">🎓 Preparación Oficial Cambridge & EOI (${OFFICIAL_ACTIVITIES.filter(a => unit[a.key]).length} Pruebas)</div>
         <div class="activity-grid" style="margin-top:10px;">
           ${OFFICIAL_ACTIVITIES.filter(a => unit[a.key]).map(a => {
             const done = StorageManager.isCompleted(unit.id, a.key);

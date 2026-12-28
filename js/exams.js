@@ -124,30 +124,41 @@ window.ExamCenter = (function () {
     const exams = window.OFFICIAL_EXAMS || [];
     const st = StorageManager.getState();
     let boardFilter = 'ALL';
+    let levelFilter = 'ALL';
 
     function draw() {
-      const list = boardFilter === 'ALL' ? exams : exams.filter(e => e.board === boardFilter);
+      const list = exams.filter(e =>
+        (boardFilter === 'ALL' || e.board === boardFilter) &&
+        (levelFilter === 'ALL' || (e.cefr || 'A2') === levelFilter)
+      );
       const passedCount = Object.values(st.examResults || {}).filter(r => r.passed).length;
 
       container.innerHTML = `
-        <div class="hero-card" style="background:linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #0891b2 100%);">
+        <div class="hero-card" style="background:linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #059669 100%);">
           <div>
-            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial</div>
-            <h1>🎓 Simulacros Oficiales · Cambridge A2 Key y EOI</h1>
-            <p>Practica con exámenes cronometrados completos (Reading, Use of English, Listening y Writing), corrección oficial inmediata y revisión pregunta a pregunta.</p>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial · A2 & B1</div>
+            <h1>🎓 Simulacros Oficiales · Cambridge & EOI</h1>
+            <p>Exámenes cronometrados completos con audio multi-voz (0.72x / 1x / 1.15x), Reading, Use of English, Listening con distractores reales y Writing oficial.</p>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales listos</span>
+              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales (A2 & B1)</span>
               <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">✅ ${passedCount} aprobados</span>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button class="btn btn-white" id="btnGenRandomA2">🎲 Examen Aleatorio A2</button>
-            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.selectLevel('A2')">🧭 Ver Unidades A2</button>
+            <button class="btn btn-white" id="btnGenRandomB1">🎲 Examen Aleatorio B1</button>
+            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" id="btnGenRandomA2">🎲 Examen Aleatorio A2</button>
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
-          <h2 style="font-size:1.2rem;">Catálogo de Simulacros Oficiales</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;margin-right:4px;">Nivel:</strong>
+            ${['ALL', 'A2', 'B1'].map(l => `
+              <button class="btn btn-sm ${levelFilter === l ? 'btn-primary' : 'btn-secondary'}" data-lf="${l}">
+                ${l === 'ALL' ? 'Todos' : 'Nivel ' + l}
+              </button>
+            `).join('')}
+          </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${['ALL', 'Cambridge', 'EOI', 'Mixto'].map(b => `
               <button class="btn btn-sm ${boardFilter === b ? 'btn-primary' : 'btn-secondary'}" data-bf="${b}">
@@ -208,6 +219,9 @@ window.ExamCenter = (function () {
         ` : ''}
       `;
 
+      container.querySelectorAll('[data-lf]').forEach(btn => {
+        btn.onclick = () => { levelFilter = btn.dataset.lf; draw(); };
+      });
       container.querySelectorAll('[data-bf]').forEach(btn => {
         btn.onclick = () => { boardFilter = btn.dataset.bf; draw(); };
       });
@@ -219,6 +233,10 @@ window.ExamCenter = (function () {
       });
       document.getElementById('btnGenRandomA2').onclick = () => {
         const rand = generateRandomExam('A2');
+        if (rand) runExam(container, rand, true);
+      };
+      document.getElementById('btnGenRandomB1').onclick = () => {
+        const rand = generateRandomExam('B1');
         if (rand) runExam(container, rand, true);
       };
     }
@@ -385,15 +403,16 @@ window.ExamCenter = (function () {
           }).join('')}
         `;
       } else if (sec.type === 'listening') {
-        const audioTxt = sec.script.map(l => l.text).join('. ');
         bodyHTML = `
           <p style="color:var(--text-muted);margin-bottom:12px;">${esc(sec.context)}</p>
           <div style="padding:16px;background:var(--surface-2);border-radius:14px;text-align:center;margin-bottom:18px;">
-            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="exListenPlay">🔊 Escuchar Audio (1x)</button>
-              <button class="btn btn-secondary" id="exListenSlow">🐢 Lento (0.72x)</button>
-              <button class="btn btn-secondary" onclick="window.speechSynthesis && window.speechSynthesis.cancel()">⏹ Parar</button>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" id="exListenSlow">🐢 Lento (0.72x)</button>
+              <button class="btn btn-primary btn-sm" id="exListenPlay">🔊 Natural (0.96x)</button>
+              <button class="btn btn-secondary btn-sm" id="exListenFast">⚡ Nativo (1.15x)</button>
+              <button class="btn btn-secondary btn-sm" onclick="AudioEngine.stop()">⏹ Parar</button>
             </div>
+            <div id="exSpeakerStatus" style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-top:8px;min-height:18px;">Audio multi-voz listo · Escucha 2 veces como en el examen real</div>
           </div>
           ${sec.questions.map((q, qi) => {
             const key = `${sec.id}_q_${qi}`;
@@ -410,10 +429,16 @@ window.ExamCenter = (function () {
           }).join('')}
         `;
         setTimeout(() => {
+          const play = (rate) => AudioEngine.speakDialogue(sec.script, rate, (i, sp) => {
+            const stEl = document.getElementById('exSpeakerStatus');
+            if (stEl) stEl.textContent = i >= 0 ? `🎙️ Hablando: ${sp}...` : '✅ Audio finalizado';
+          });
           const p = document.getElementById('exListenPlay');
           const s = document.getElementById('exListenSlow');
-          if (p) p.onclick = () => AudioEngine.speak(audioTxt, 0.96);
-          if (s) s.onclick = () => AudioEngine.speak(audioTxt, 0.72);
+          const f = document.getElementById('exListenFast');
+          if (p) p.onclick = () => play(0.96);
+          if (s) s.onclick = () => play(0.72);
+          if (f) f.onclick = () => play(1.15);
         }, 0);
       } else if (sec.type === 'cloze_mc' || sec.type === 'cloze_open') {
         let htmlText = esc(sec.passage);
