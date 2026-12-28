@@ -638,13 +638,22 @@ window.App = (function () {
     document.documentElement.setAttribute('data-theme', 'light');
 
     const main = document.getElementById('appMain');
-    const profiles = window.USER_PROFILES || [];
+    let view = 'select'; // 'select' | 'pin' | 'add'
     let selectedProfile = null;
     let enteredPin = '';
     let errorMsg = '';
 
+    // State for 'add' view
+    let newName = '';
+    let newPin = '';
+    let newAvatar = ProfileManager.AVATAR_OPTIONS[0];
+    let newColorIdx = 0;
+    let addError = '';
+
     function drawGate() {
-      if (!selectedProfile) {
+      const profiles = ProfileManager.getAll();
+
+      if (view === 'select') {
         detachPinKeyboard();
         main.innerHTML = `
           <div class="profile-gate">
@@ -657,7 +666,7 @@ window.App = (function () {
               ${profiles.map(p => {
                 const sum = StorageManager.getProfileSummary(p.id);
                 return `
-                  <button class="profile-card" data-pid="${p.id}" style="--p-color:${p.color};">
+                  <button class="profile-card" data-pid="${esc(p.id)}" style="--p-color:${p.color};">
                     <div class="profile-avatar" style="background:${p.gradient};">${p.avatar}</div>
                     <div class="profile-name">${esc(p.name)}</div>
                     <div class="profile-meta">
@@ -667,17 +676,108 @@ window.App = (function () {
                   </button>
                 `;
               }).join('')}
+              <button class="profile-card profile-card-add" id="btnAddProfile">
+                <div class="profile-avatar profile-avatar-add">➕</div>
+                <div class="profile-name">Nuevo perfil</div>
+                <div class="profile-meta">Progreso independiente</div>
+                <div class="profile-lock">✨ Crear usuario</div>
+              </button>
             </div>
           </div>
         `;
-        main.querySelectorAll('.profile-card').forEach(btn => {
+        main.querySelectorAll('.profile-card[data-pid]').forEach(btn => {
           btn.onclick = () => {
-            selectedProfile = profiles.find(p => p.id === btn.dataset.pid);
+            selectedProfile = ProfileManager.getById(btn.dataset.pid);
             enteredPin = '';
             errorMsg = '';
+            view = 'pin';
             drawGate();
           };
         });
+        document.getElementById('btnAddProfile').onclick = () => {
+          newName = '';
+          newPin = '';
+          newAvatar = ProfileManager.AVATAR_OPTIONS[0];
+          newColorIdx = 0;
+          addError = '';
+          view = 'add';
+          drawGate();
+        };
+        return;
+      }
+
+      if (view === 'add') {
+        detachPinKeyboard();
+        main.innerHTML = `
+          <div class="profile-gate">
+            <div class="pin-card" style="max-width:440px;">
+              <button class="btn btn-secondary btn-sm" id="addBackBtn" style="align-self:flex-start;margin-bottom:12px;">← Volver a perfiles</button>
+              <div class="profile-avatar" style="background:${ProfileManager.COLOR_OPTIONS[newColorIdx].gradient};margin:0 auto 10px;">${newAvatar}</div>
+              <h2 style="margin-bottom:4px;">Añadir nuevo perfil</h2>
+              <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:16px;">El progreso de los perfiles existentes se mantiene intacto.</p>
+
+              <div style="width:100%;text-align:left;display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <label style="display:block;font-size:0.82rem;font-weight:800;margin-bottom:4px;">Nombre</label>
+                  <input type="text" id="newProfName" value="${esc(newName)}" placeholder="Ej. Sofía" maxlength="20" style="width:100%;" autocomplete="off" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:0.82rem;font-weight:800;margin-bottom:4px;">PIN secreto (4 números)</label>
+                  <input type="password" inputmode="numeric" pattern="[0-9]*" id="newProfPin" value="${esc(newPin)}" placeholder="Ej. 1234" maxlength="4" style="width:100%;letter-spacing:0.25em;font-weight:800;" autocomplete="off" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:0.82rem;font-weight:800;margin-bottom:6px;">Elige un avatar</label>
+                  <div class="picker-grid">
+                    ${ProfileManager.AVATAR_OPTIONS.map(av => `
+                      <button type="button" class="picker-btn ${av === newAvatar ? 'active' : ''}" data-av="${av}">${av}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:0.82rem;font-weight:800;margin-bottom:6px;">Elige un color</label>
+                  <div class="color-picker-row">
+                    ${ProfileManager.COLOR_OPTIONS.map((c, idx) => `
+                      <button type="button" class="color-dot ${idx === newColorIdx ? 'active' : ''}" data-ci="${idx}" style="background:${c.gradient};"></button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pin-error" style="margin-top:10px;">${esc(addError)}</div>
+
+              <button class="btn btn-primary" id="saveNewProfBtn" style="width:100%;margin-top:4px;">✅ Crear perfil y entrar</button>
+            </div>
+          </div>
+        `;
+
+        const nameInput = document.getElementById('newProfName');
+        const pinInput = document.getElementById('newProfPin');
+        nameInput.oninput = (e) => { newName = e.target.value; };
+        pinInput.oninput = (e) => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+          newPin = e.target.value;
+        };
+        document.getElementById('addBackBtn').onclick = () => { view = 'select'; drawGate(); };
+        main.querySelectorAll('[data-av]').forEach(b => {
+          b.onclick = () => { newAvatar = b.dataset.av; drawGate(); };
+        });
+        main.querySelectorAll('[data-ci]').forEach(b => {
+          b.onclick = () => { newColorIdx = Number(b.dataset.ci); drawGate(); };
+        });
+        document.getElementById('saveNewProfBtn').onclick = () => {
+          try {
+            const created = ProfileManager.addProfile({
+              name: nameInput.value,
+              pin: pinInput.value,
+              avatar: newAvatar,
+              colorIdx: newColorIdx
+            });
+            enterProfile(created);
+          } catch (err) {
+            addError = '❌ ' + err.message;
+            drawGate();
+          }
+        };
         return;
       }
 
@@ -738,6 +838,7 @@ window.App = (function () {
         selectedProfile = null;
         enteredPin = '';
         errorMsg = '';
+        view = 'select';
         drawGate();
       };
       main.querySelectorAll('.pin-key').forEach(btn => {
@@ -757,6 +858,7 @@ window.App = (function () {
           selectedProfile = null;
           enteredPin = '';
           errorMsg = '';
+          view = 'select';
           drawGate();
         }
       };
@@ -798,7 +900,7 @@ window.App = (function () {
     };
 
     const savedSessionId = sessionStorage.getItem(SESSION_KEY);
-    const savedProfile = (window.USER_PROFILES || []).find(p => p.id === savedSessionId);
+    const savedProfile = window.ProfileManager ? ProfileManager.getById(savedSessionId) : null;
     if (savedProfile) {
       StorageManager.setActiveProfile(savedProfile.id);
       const topbar = document.getElementById('appTopbar');

@@ -132,8 +132,8 @@ window.StorageManager = (function () {
   }
 
   function getActiveProfile() {
-    if (!activeProfileId || !window.USER_PROFILES) return null;
-    return window.USER_PROFILES.find(p => p.id === activeProfileId) || null;
+    if (!activeProfileId || !window.ProfileManager) return null;
+    return window.ProfileManager.getById(activeProfileId);
   }
 
   function getProfileSummary(profileId) {

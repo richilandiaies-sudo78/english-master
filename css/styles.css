@@ -1041,3 +1041,53 @@ input:focus, select:focus { border-color: var(--primary); }
   background: var(--primary-soft);
   color: var(--primary);
 }
+
+
+/* Add Profile Card & Pickers */
+.profile-card-add {
+  border-style: dashed;
+  background: var(--surface-2);
+}
+.profile-avatar-add {
+  background: var(--surface);
+  color: var(--primary);
+  border: 2px dashed var(--border);
+  box-shadow: none;
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.picker-btn {
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.picker-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: scale(1.06);
+}
+.color-picker-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  transition: transform 0.15s ease;
+}
+.color-dot.active {
+  border-color: var(--text);
+  transform: scale(1.12);
+}
