@@ -120,7 +120,7 @@ window.App = (function () {
   }
 
   function setTab(tab) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
     currentTab = tab;
     currentUnitId = null;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -128,7 +128,7 @@ window.App = (function () {
   }
 
   function openUnit(unitId) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
     currentUnitId = unitId;
     currentTab = 'unit';
     render();
@@ -140,7 +140,7 @@ window.App = (function () {
   }
 
   function startActivity(unitId, key) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
     const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
     if (!unit) return;
     currentUnitId = unitId;
@@ -1021,6 +1021,7 @@ window.App = (function () {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (currentTab === 'home') renderHome(main);
     else if (currentTab === 'unit') renderUnit(main);
+    else if (currentTab === 'readings') ReadingLibrary.renderCatalog(main);
     else if (currentTab === 'exams') ExamCenter.renderCatalog(main);
     else if (currentTab === 'srs') renderSRS(main);
     else if (currentTab === 'mistakes') renderMistakes(main);
