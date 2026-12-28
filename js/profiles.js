@@ -130,7 +130,34 @@ window.ProfileManager = (function () {
     const custom = loadCustom();
     custom.push(newProfile);
     saveCustom(custom);
+    if (window.CloudSync && CloudSync.isReady()) {
+      CloudSync.pushCustomProfile(newProfile);
+    }
     return newProfile;
+  }
+
+  function mergeRemoteProfiles(remoteList) {
+    if (!Array.isArray(remoteList) || !remoteList.length) return false;
+    const custom = loadCustom();
+    const existingIds = new Set(DEFAULT_PROFILES.map(p => p.id).concat(custom.map(p => p.id)));
+    let added = false;
+    remoteList.forEach(rp => {
+      if (rp && rp.id && rp.name && /^\d{4}$/.test(String(rp.pin || '')) && !existingIds.has(rp.id)) {
+        existingIds.add(rp.id);
+        custom.push({
+          id: rp.id,
+          name: String(rp.name).trim(),
+          pin: String(rp.pin),
+          avatar: rp.avatar || AVATAR_OPTIONS[0],
+          color: rp.color || COLOR_OPTIONS[0].color,
+          gradient: rp.gradient || COLOR_OPTIONS[0].gradient,
+          builtIn: false
+        });
+        added = true;
+      }
+    });
+    if (added) saveCustom(custom);
+    return added;
   }
 
   return {
@@ -139,7 +166,9 @@ window.ProfileManager = (function () {
     COLOR_OPTIONS,
     getAll,
     getById,
-    addProfile
+    getCustomProfiles: loadCustom,
+    addProfile,
+    mergeRemoteProfiles
   };
 })();
 

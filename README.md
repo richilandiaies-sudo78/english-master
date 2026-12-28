@@ -21,3 +21,14 @@ WebApp 100 % autónoma, sin dependencias externas ni servidores de pago, diseña
 1. Coloca el archivo de la unidad en su carpeta (por ejemplo `data/a2/unit01.js`) con `"cefr": "A2"` e `"id": "a2_unit01"`.
 2. Añade `<script src="data/a2/unit01.js"></script>` en `index.html` dentro del bloque de NIVEL A2.
 El selector A1–C2 detectará las nuevas unidades automáticamente y activará el nivel.
+
+## Sincronización entre móvil y PC (Firebase Firestore · proyecto `idiomas`)
+1. Crea tu proyecto gratuito `idiomas` en Firebase Console (`console.firebase.google.com`) y añade una app Web (`</>`).
+2. Activa **Firestore Database** (Edición estándar, ID `(default)`, modo de producción).
+3. En **Reglas** (*Rules*), publica los permisos para:
+   - `en_progress/{profileId}` (progreso de inglés).
+   - `profiles/{profileId}` (perfiles personalizados compartidos entre idiomas).
+4. Pega los valores de tu `firebaseConfig` en `js/firebase-config.js`.
+5. Sube los cambios a GitHub Pages y recarga con `Ctrl + Shift + R`.
+
+El progreso se sigue guardando también en `localStorage` como caché local y respaldo sin conexión. Cuando añadas otros idiomas al mismo proyecto `idiomas`, puedes compartir `profiles` y crear colecciones separadas como `fr_progress`, `de_progress`, etc.

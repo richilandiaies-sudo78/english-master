@@ -64,7 +64,50 @@ window.App = (function () {
       mBadge.textContent = st.mistakes.length;
       mBadge.style.display = st.mistakes.length > 0 ? 'inline-block' : 'none';
     }
+    updateCloudHUD();
   };
+  function getCloudMeta() {
+    if (!window.CloudSync) return { text: '💾 Local', cls: 'local', title: 'Guardado local' };
+    const st = CloudSync.getStatus();
+    const t = CloudSync.getLastSyncText();
+    if (st === 'synced') return { text: '☁️ Nube OK', cls: 'synced', title: t ? `Sincronizado a las ${t}` : 'Sincronizado con Firebase Firestore' };
+    if (st === 'syncing' || st === 'connecting') return { text: '🔄 Sync...', cls: 'syncing', title: 'Sincronizando con Firebase Firestore...' };
+    if (st === 'offline') return { text: '📴 Offline', cls: 'offline', title: 'Sin conexión (guardado en este dispositivo)' };
+    if (st === 'error') return { text: '⚠️ Error Sync', cls: 'error', title: CloudSync.getLastError() || 'Error al sincronizar' };
+    return { text: '💾 Solo local', cls: 'local', title: 'Configura js/firebase-config.js para activar la nube' };
+  }
+
+  function updateCloudHUD() {
+    const el = document.getElementById('hudCloud');
+    if (el) {
+      const m = getCloudMeta();
+      el.textContent = m.text;
+      el.className = `pill cloud-pill ${m.cls}`;
+      el.title = m.title;
+    }
+    const gateEl = document.getElementById('gateSyncStatus');
+    if (gateEl) {
+      const m = getCloudMeta();
+      gateEl.textContent = m.cls === 'local'
+        ? '💾 Modo local · Configura Firebase en js/firebase-config.js para sincronizar entre dispositivos'
+        : `${m.text} · ${m.title}`;
+      gateEl.className = `gate-sync-pill ${m.cls}`;
+    }
+  }
+
+  function handleRemoteUpdate(remoteState, source) {
+    updateHUD();
+    const safeTabs = ['home', 'progress', 'srs', 'mistakes', 'settings', 'unit'];
+    if (safeTabs.includes(currentTab)) {
+      render();
+    }
+    if (source === 'pulled') {
+      showToast('☁️ Progreso actualizado desde la nube');
+    } else if (source === 'live') {
+      showToast('🔄 Progreso sincronizado desde otro dispositivo');
+    }
+  }
+
 
   function selectLevel(cefr) {
     StorageManager.setPref('selectedLevel', cefr);
@@ -538,6 +581,11 @@ window.App = (function () {
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:18px;" id="cloudSettingsCard">
+          <h2 style="margin-bottom:8px;">☁️ Sincronización en la Nube (Firebase Firestore)</h2>
+          <div id="cloudSettingsBody"></div>
+        </div>
+
         <div class="card" style="margin-bottom:18px;">
           <h2 style="margin-bottom:10px;">👤 Perfil Activo: ${esc((StorageManager.getActiveProfile() || { name: '' }).name)}</h2>
           <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">Tu progreso, XP, racha, SRS y exámenes se guardan de forma independiente para tu perfil.</p>
@@ -561,6 +609,68 @@ window.App = (function () {
         </div>
       </div>
     `;
+
+    function drawCloudSettings() {
+      const box = document.getElementById('cloudSettingsBody');
+      if (!box) return;
+      const meta = getCloudMeta();
+      const configured = window.CloudSync && CloudSync.isConfigured();
+      const prof = StorageManager.getActiveProfile();
+      const lastTxt = window.CloudSync ? CloudSync.getLastSyncText() : '';
+      const errTxt = window.CloudSync ? CloudSync.getLastError() : '';
+
+      if (!configured) {
+        box.innerHTML = `
+          <div class="cloud-status-box local" style="margin-bottom:10px;">
+            <strong>${meta.text}</strong> · Aún no has pegado tu configuración de Firebase.
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-muted);">
+            Mientras tanto, tu progreso se guarda en este navegador. Para sincronizar móvil y PC automáticamente, rellena tus claves en <code>js/firebase-config.js</code> y vuelve a subir a GitHub.
+          </p>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="cloud-status-box ${meta.cls}" style="margin-bottom:12px;">
+          <strong>${meta.text}</strong> · ${esc(lastTxt ? `Última sincronización: ${lastTxt}` : meta.title)}
+          ${errTxt ? `<div style="margin-top:4px;font-size:0.82rem;">Detalle: ${esc(errTxt)}</div>` : ''}
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+          Tu perfil <strong>${esc(prof ? prof.name : '')}</strong> se sincroniza automáticamente al entrar y al ganar XP o completar actividades (colección <code>en_progress</code> · perfiles compartidos en <code>profiles</code>).
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnCloudSyncNow">🔄 Sincronizar ahora</button>
+          <button class="btn btn-secondary btn-sm" id="btnCloudPush">⬆️ Subir este dispositivo → Nube</button>
+          <button class="btn btn-secondary btn-sm" id="btnCloudPull">⬇️ Descargar Nube → aquí</button>
+        </div>
+      `;
+
+      document.getElementById('btnCloudSyncNow').onclick = async () => {
+        if (!prof) return;
+        const res = await CloudSync.syncProfileOnEnter(prof.id, handleRemoteUpdate);
+        if (res.action === 'in_sync' || res.action === 'both_empty') showToast('☁️ Ya está sincronizado');
+        else if (res.action === 'pushed' || res.action === 'uploaded_initial') showToast('⬆️ Progreso subido a la nube');
+        drawCloudSettings();
+      };
+      document.getElementById('btnCloudPush').onclick = async () => {
+        if (!prof) return;
+        if (confirm('¿Subir el progreso de este dispositivo a la nube? Reemplazará la copia guardada en Firestore para tu perfil.')) {
+          const ok = await CloudSync.forcePush(prof.id);
+          if (ok) showToast('✅ Progreso subido a Firebase Firestore');
+          drawCloudSettings();
+        }
+      };
+      document.getElementById('btnCloudPull').onclick = async () => {
+        if (!prof) return;
+        if (confirm('¿Descargar el progreso guardado en la nube a este dispositivo? Reemplazará el progreso local actual de tu perfil.')) {
+          const res = await CloudSync.forcePull(prof.id, handleRemoteUpdate);
+          if (!res.ok && res.reason === 'empty') showToast('ℹ️ No hay progreso guardado en la nube aún para este perfil');
+          drawCloudSettings();
+        }
+      };
+    }
+    drawCloudSettings();
 
     document.getElementById('setAccent').onchange = (e) => {
       StorageManager.setPref('accent', e.target.value);
@@ -613,6 +723,10 @@ window.App = (function () {
     ExerciseEngine.cleanup();
     if (window.ExamCenter) ExamCenter.cleanup();
     if (window.AudioEngine) AudioEngine.stop();
+    if (window.CloudSync) {
+      CloudSync.flushPending();
+      CloudSync.unsubscribeProfile();
+    }
     sessionStorage.removeItem(SESSION_KEY);
     renderProfileGate();
   }
@@ -629,6 +743,11 @@ window.App = (function () {
     updateHUD();
     showToast(`👋 ¡Bienvenido/a, ${profile.name}!`);
     render();
+    if (window.CloudSync && CloudSync.isConfigured()) {
+      CloudSync.syncProfileOnEnter(profile.id, handleRemoteUpdate).then(() => {
+        CloudSync.subscribeProfile(profile.id, handleRemoteUpdate);
+      });
+    }
   }
 
   function renderProfileGate() {
@@ -649,6 +768,20 @@ window.App = (function () {
     let newAvatar = ProfileManager.AVATAR_OPTIONS[0];
     let newColorIdx = 0;
     let addError = '';
+    let cloudSummaries = {};
+    let gateAlive = true;
+
+    function pickBestSummary(pid) {
+      const local = StorageManager.getProfileSummary(pid);
+      const cloud = cloudSummaries[pid];
+      if (!cloud) return local;
+      const cloudHas = cloud.xp > 0;
+      if (cloud.explicitReset && cloud.updatedAt > local.updatedAt) return cloud;
+      if (cloudHas && !local.hasData) return cloud;
+      if (cloud.updatedAt > local.updatedAt) return cloud;
+      if (cloud.xp > local.xp) return cloud;
+      return local;
+    }
 
     function drawGate() {
       const profiles = ProfileManager.getAll();
@@ -661,10 +794,11 @@ window.App = (function () {
               <div style="font-size:2.6rem;margin-bottom:6px;">🇬🇧</div>
               <h1>English Master · Academia Familiar</h1>
               <p>Selecciona tu perfil e introduce tu PIN para entrar a tu curso personal (A1 → C2).</p>
+              <div id="gateSyncStatus" class="gate-sync-pill local"></div>
             </div>
             <div class="profile-grid">
               ${profiles.map(p => {
-                const sum = StorageManager.getProfileSummary(p.id);
+                const sum = pickBestSummary(p.id);
                 return `
                   <button class="profile-card" data-pid="${esc(p.id)}" style="--p-color:${p.color};">
                     <div class="profile-avatar" style="background:${p.gradient};">${p.avatar}</div>
@@ -694,6 +828,7 @@ window.App = (function () {
             drawGate();
           };
         });
+        updateCloudHUD();
         document.getElementById('btnAddProfile').onclick = () => {
           newName = '';
           newPin = '';
@@ -866,6 +1001,19 @@ window.App = (function () {
     }
 
     drawGate();
+
+    if (window.CloudSync && CloudSync.isConfigured()) {
+      Promise.all([
+        CloudSync.syncCustomProfiles(),
+        CloudSync.pullAllSummaries()
+      ]).then(([profilesChanged, summaries]) => {
+        if (!gateAlive || sessionStorage.getItem(SESSION_KEY)) return;
+        cloudSummaries = summaries || {};
+        if (view === 'select') {
+          drawGate();
+        }
+      });
+    }
   }
 
   function render() {
@@ -881,12 +1029,18 @@ window.App = (function () {
   }
 
   function init() {
+    if (window.CloudSync) {
+      CloudSync.init();
+      CloudSync.onStatusChange(() => updateCloudHUD());
+    }
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.onclick = () => setTab(btn.dataset.tab);
     });
     document.getElementById('brandHome').onclick = () => setTab('home');
     const profBtn = document.getElementById('btnProfileSwitch');
     if (profBtn) profBtn.onclick = () => logoutProfile();
+    const cloudBtn = document.getElementById('hudCloud');
+    if (cloudBtn) cloudBtn.onclick = () => setTab('settings');
     document.getElementById('btnAccent').onclick = () => {
       const cur = StorageManager.getState().accent;
       StorageManager.setPref('accent', cur === 'en-US' ? 'en-GB' : 'en-US');
@@ -907,6 +1061,11 @@ window.App = (function () {
       if (topbar) topbar.style.display = '';
       updateHUD();
       render();
+      if (window.CloudSync && CloudSync.isConfigured()) {
+        CloudSync.syncProfileOnEnter(savedProfile.id, handleRemoteUpdate).then(() => {
+          CloudSync.subscribeProfile(savedProfile.id, handleRemoteUpdate);
+        });
+      }
     } else {
       renderProfileGate();
     }

@@ -21,6 +21,7 @@
         <span class="pill xp">⭐ <span id="hudXP">0 XP</span></span>
         <span class="pill streak">🔥 <span id="hudStreak">0 d</span></span>
         <span class="pill" id="hudLevel">Niv. 1</span>
+        <button class="pill cloud-pill local" id="hudCloud" title="Estado de sincronización">💾 Local</button>
         <button class="icon-btn" id="btnAccent" title="Cambiar acento US / UK" style="width:auto;padding:0 10px;font-size:0.82rem;">🇺🇸 US</button>
         <button class="icon-btn" id="btnTheme" title="Modo claro / oscuro">🌙</button>
       </div>
@@ -37,6 +38,12 @@
 
   <main class="container" id="appMain"></main>
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Firebase Firestore (Compat SDK - sincronización opcional entre móvil y PC) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/cloud-sync.js"></script>
 
   <!-- Catálogo de niveles MCER (A1 a C2) -->
   <script src="js/profiles.js"></script>

@@ -10,6 +10,8 @@ window.StorageManager = (function () {
 
   const DEFAULT_STATE = {
     selectedLevel: 'A1',
+    updatedAt: 0,
+    explicitReset: false,
     xp: 0,
     streak: 0,
     lastActiveDate: null,
@@ -64,10 +66,24 @@ window.StorageManager = (function () {
     return {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
-      examResults: parsed.examResults || {},
-      examHistory: parsed.examHistory || [],
-      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+      updatedAt: Number(parsed && parsed.updatedAt) || 0,
+      explicitReset: !!(parsed && parsed.explicitReset),
+      examResults: (parsed && parsed.examResults) || {},
+      examHistory: (parsed && parsed.examHistory) || [],
+      stats: { ...DEFAULT_STATE.stats, ...((parsed && parsed.stats) || {}) }
     };
+  }
+
+  function hasMeaningfulProgress(st) {
+    if (!st || typeof st !== 'object') return false;
+    return (
+      (Number(st.xp) || 0) > 0 ||
+      Object.keys(st.completed || {}).length > 0 ||
+      Object.keys(st.srs || {}).length > 0 ||
+      Object.keys(st.examResults || {}).length > 0 ||
+      (st.examHistory || []).length > 0 ||
+      (st.mistakes || []).length > 0
+    );
   }
 
   function loadForProfile(profileId) {
@@ -116,13 +132,29 @@ window.StorageManager = (function () {
 
   let state = structuredClone(DEFAULT_STATE);
 
-  function save() {
+  function writeLocal() {
     if (!activeProfileId) return;
     try {
       localStorage.setItem(storageKeyFor(activeProfileId), JSON.stringify(state));
     } catch (e) {
       console.warn('Error saving state:', e);
     }
+  }
+
+  function save(opts = {}) {
+    if (!activeProfileId) return;
+    state.updatedAt = Date.now();
+    if (!opts.keepResetFlag) state.explicitReset = false;
+    writeLocal();
+    if (window.CloudSync && CloudSync.isReady()) {
+      CloudSync.schedulePush(activeProfileId, state, opts);
+    }
+  }
+
+  function applyRemoteState(remoteState) {
+    state = normalizeState(remoteState);
+    writeLocal();
+    return state;
   }
 
   function setActiveProfile(profileId) {
@@ -141,7 +173,9 @@ window.StorageManager = (function () {
     return {
       xp: s.xp || 0,
       streak: s.streak || 0,
-      selectedLevel: s.selectedLevel || 'A1'
+      selectedLevel: s.selectedLevel || 'A1',
+      updatedAt: Number(s.updatedAt) || 0,
+      hasData: hasMeaningfulProgress(s)
     };
   }
 
@@ -368,18 +402,21 @@ window.StorageManager = (function () {
       throw new Error('Archivo de progreso no válido.');
     }
     state = normalizeState(parsed);
-    save();
+    save({ force: true });
     return state;
   }
 
   function resetAll() {
     state = structuredClone(DEFAULT_STATE);
-    save();
+    state.explicitReset = true;
+    save({ force: true, keepResetFlag: true });
   }
 
   return {
     getState: () => state,
     ACHIEVEMENTS,
+    hasMeaningfulProgress,
+    applyRemoteState,
     setActiveProfile,
     getActiveProfile,
     getProfileSummary,

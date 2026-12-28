@@ -1091,3 +1091,54 @@ input:focus, select:focus { border-color: var(--primary); }
   border-color: var(--text);
   transform: scale(1.12);
 }
+
+
+/* =========================================================
+   Firebase Firestore Cloud Sync Status Pills & Boxes
+   ========================================================= */
+.cloud-pill {
+  cursor: pointer;
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  transition: all var(--transition);
+}
+.cloud-pill:hover { transform: translateY(-1px); }
+.cloud-pill.synced { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.cloud-pill.syncing { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.cloud-pill.offline { background: var(--warning-soft); color: #b45309; border-color: transparent; }
+.cloud-pill.error { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.cloud-pill.local { background: var(--surface-2); color: var(--text-muted); }
+
+.gate-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.gate-sync-pill.synced { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.gate-sync-pill.syncing { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.gate-sync-pill.offline { background: var(--warning-soft); color: #b45309; border-color: transparent; }
+.gate-sync-pill.error { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+.cloud-status-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+}
+.cloud-status-box.synced { background: var(--success-soft); border-color: var(--success); color: #047857; }
+.cloud-status-box.syncing { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.cloud-status-box.offline { background: var(--warning-soft); border-color: var(--warning); color: #b45309; }
+.cloud-status-box.error { background: var(--danger-soft); border-color: var(--danger); color: #b91c1c; }
+[data-theme="dark"] .cloud-status-box.synced { color: #6ee7b7; }
+[data-theme="dark"] .cloud-status-box.offline { color: #fcd34d; }
+[data-theme="dark"] .cloud-status-box.error { color: #fca5a5; }
