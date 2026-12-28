@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Master · Academia Autónoma (A1 → C2)</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome">
+        <span>🇬🇧</span>
+        <span>English Master</span>
+        <span class="brand-badge" id="brandBadge">A1 · A1–C2</span>
+      </div>
+      <div class="hud">
+        <span class="pill xp">⭐ <span id="hudXP">0 XP</span></span>
+        <span class="pill streak">🔥 <span id="hudStreak">0 d</span></span>
+        <span class="pill" id="hudLevel">Niv. 1</span>
+        <button class="icon-btn" id="btnAccent" title="Cambiar acento US / UK" style="width:auto;padding:0 10px;font-size:0.82rem;">🇺🇸 US</button>
+        <button class="icon-btn" id="btnTheme" title="Modo claro / oscuro">🌙</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Navegación principal">
+      <button class="nav-tab active" data-tab="home">🗺️ Ruta A1–C2</button>
+      <button class="nav-tab" data-tab="srs">🧠 Repaso SRS</button>
+      <button class="nav-tab" data-tab="mistakes">🎯 Banco de Fallos <span class="nav-badge" id="mistakesBadge" style="display:none;">0</span></button>
+      <button class="nav-tab" data-tab="progress">🏆 Logros</button>
+      <button class="nav-tab" data-tab="settings">⚙️ Ajustes</button>
+    </nav>
+  </header>
+
+  <main class="container" id="appMain"></main>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Catálogo de niveles MCER (A1 a C2) -->
+  <script src="js/levels.js"></script>
+
+  <!-- ==================== NIVEL A1 (10 Unidades) ==================== -->
+  <script src="data/a1/unit01.js"></script>
+  <script src="data/a1/unit02.js"></script>
+  <script src="data/a1/unit03.js"></script>
+  <script src="data/a1/unit04.js"></script>
+  <script src="data/a1/unit05.js"></script>
+  <script src="data/a1/unit06.js"></script>
+  <script src="data/a1/unit07.js"></script>
+  <script src="data/a1/unit08.js"></script>
+  <script src="data/a1/unit09.js"></script>
+  <script src="data/a1/unit10.js"></script>
+
+  <!-- ==================== NIVEL A2 (Añade aquí data/a2/unit01.js ...) ==================== -->
+  <!-- ==================== NIVEL B1 (Añade aquí data/b1/unit01.js ...) ==================== -->
+  <!-- ==================== NIVEL B2 (Añade aquí data/b2/unit01.js ...) ==================== -->
+  <!-- ==================== NIVEL C1 (Añade aquí data/c1/unit01.js ...) ==================== -->
+  <!-- ==================== NIVEL C2 (Añade aquí data/c2/unit01.js ...) ==================== -->
+
+  <!-- Motor de la aplicación -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

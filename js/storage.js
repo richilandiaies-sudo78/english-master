@@ -1,0 +1,322 @@
+/* =========================================================
+   storage.js - Persistent localStorage (A1 -> C2), XP, Streaks,
+                SRS, Mistakes Bank, Achievements & JSON Backup
+   ========================================================= */
+window.StorageManager = (function () {
+  const KEY = 'english_master_cefr_v2';
+  const LEGACY_KEY = 'english_a1_master_v1';
+
+  const DEFAULT_STATE = {
+    selectedLevel: 'A1',
+    xp: 0,
+    streak: 0,
+    lastActiveDate: null,
+    todayDate: null,
+    todayXp: 0,
+    dailyGoal: 60,
+    accent: 'en-US',
+    theme: 'light',
+    completed: {},      // { "a1_unit01:quiz": true, ... }
+    srs: {},            // { "a1_unit01::Good morning": { level: 1, nextReview: 123456 } }
+    mistakes: [],       // [{ id, unitId, cefr, type, prompt, correct, explanation, ts }]
+    bestTimes: {},      // { "a1_unit01": 18.4 }
+    achievements: [],   // ['first_xp', ...]
+    stats: {
+      quizzesDone: 0,
+      roleplaysDone: 0,
+      errorsHunted: 0,
+      matchesWon: 0,
+      hangmanWon: 0,
+      cardsReviewed: 0
+    }
+  };
+
+  const ACHIEVEMENTS = [
+    { id: 'first_xp', icon: '🌱', title: 'Primer Paso', desc: 'Gana tus primeros XP en la academia' },
+    { id: 'daily_goal', icon: '🎯', title: 'Meta Diaria', desc: 'Completa tu objetivo diario de XP' },
+    { id: 'streak_3', icon: '🔥', title: 'Constancia', desc: 'Alcanza una racha de 3 días' },
+    { id: 'srs_20', icon: '🧠', title: 'Memoria Pro', desc: 'Repasa 20 tarjetas SRS' },
+    { id: 'roleplay_3', icon: '🎭', title: 'Actor Bilingüe', desc: 'Completa 3 simulaciones Roleplay' },
+    { id: 'error_hunter', icon: '🕵️', title: 'Cazador de Errores', desc: 'Corrige 10 errores típicos' },
+    { id: 'speed_demon', icon: '⚡', title: 'Reflejos Rápidos', desc: 'Gana Parejas en menos de 25 s' },
+    { id: 'unit_master', icon: '🏅', title: 'Unidad Dominada', desc: 'Completa al 100% una unidad' },
+    { id: 'level_master', icon: '🎓', title: 'Nivel Superado', desc: 'Completa al 100% todas las unidades de un nivel' },
+    { id: 'polyglot_xp', icon: '👑', title: 'Camino al C2', desc: 'Acumula 1500 XP totales' }
+  ];
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function load() {
+    try {
+      let raw = localStorage.getItem(KEY);
+      if (!raw) {
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) {
+          const parsedOld = JSON.parse(legacy);
+          // Migrate old unit01 keys -> a1_unit01
+          const migratedCompleted = {};
+          Object.keys(parsedOld.completed || {}).forEach(k => {
+            const nk = k.startsWith('unit') ? 'a1_' + k : k;
+            migratedCompleted[nk] = parsedOld.completed[k];
+          });
+          const migratedSrs = {};
+          Object.keys(parsedOld.srs || {}).forEach(k => {
+            const nk = k.startsWith('unit') ? 'a1_' + k : k;
+            migratedSrs[nk] = parsedOld.srs[k];
+          });
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsedOld,
+            completed: migratedCompleted,
+            srs: migratedSrs,
+            stats: { ...DEFAULT_STATE.stats, ...(parsedOld.stats || {}) }
+          };
+        }
+        return structuredClone(DEFAULT_STATE);
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+      };
+    } catch (e) {
+      console.warn('Error loading state:', e);
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = load();
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Error saving state:', e);
+    }
+  }
+
+  function getAllUnits() {
+    return window.ENGLISH_UNITS || [];
+  }
+
+  function getUnitsByLevel(cefr) {
+    return getAllUnits()
+      .filter(u => (u.cefr || 'A1').toUpperCase() === cefr.toUpperCase())
+      .sort((a, b) => a.number - b.number);
+  }
+
+  function touchDaily() {
+    const today = todayStr();
+    if (state.todayDate !== today) {
+      state.todayDate = today;
+      state.todayXp = 0;
+    }
+    if (state.lastActiveDate !== today) {
+      if (state.lastActiveDate) {
+        const prev = new Date(state.lastActiveDate + 'T00:00:00');
+        const curr = new Date(today + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / 86400000);
+        state.streak = diffDays === 1 ? state.streak + 1 : 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastActiveDate = today;
+    }
+  }
+
+  function unlockAchievement(id) {
+    if (!state.achievements.includes(id)) {
+      state.achievements.push(id);
+      const meta = ACHIEVEMENTS.find(a => a.id === id);
+      if (meta && window.showToast) {
+        window.showToast(`🏆 Logro desbloqueado: ${meta.icon} ${meta.title}`);
+      }
+    }
+  }
+
+  const ACTIVITY_KEYS = ['grammar', 'flashcards', 'quiz', 'sentences', 'listening', 'roleplay', 'errors', 'matching', 'hangman', 'speaking'];
+
+  function getUnitProgress(unitId) {
+    const done = ACTIVITY_KEYS.filter(k => state.completed[`${unitId}:${k}`]).length;
+    return Math.round((done / ACTIVITY_KEYS.length) * 100);
+  }
+
+  function getLevelProgress(cefr) {
+    const units = getUnitsByLevel(cefr);
+    if (!units.length) return 0;
+    return Math.round(units.reduce((acc, u) => acc + getUnitProgress(u.id), 0) / units.length);
+  }
+
+  function checkAchievements() {
+    if (state.xp > 0) unlockAchievement('first_xp');
+    if (state.todayXp >= state.dailyGoal) unlockAchievement('daily_goal');
+    if (state.streak >= 3) unlockAchievement('streak_3');
+    if (state.stats.cardsReviewed >= 20) unlockAchievement('srs_20');
+    if (state.stats.roleplaysDone >= 3) unlockAchievement('roleplay_3');
+    if (state.stats.errorsHunted >= 10) unlockAchievement('error_hunter');
+    if (state.xp >= 1500) unlockAchievement('polyglot_xp');
+
+    const all = getAllUnits();
+    if (all.some(u => getUnitProgress(u.id) === 100)) unlockAchievement('unit_master');
+    if (window.CEFR_LEVELS) {
+      const anyFullLevel = window.CEFR_LEVELS.some(l => {
+        const us = getUnitsByLevel(l.code);
+        return us.length > 0 && us.every(u => getUnitProgress(u.id) === 100);
+      });
+      if (anyFullLevel) unlockAchievement('level_master');
+    }
+  }
+
+  function addXP(amount, reason) {
+    touchDaily();
+    state.xp += amount;
+    state.todayXp += amount;
+    checkAchievements();
+    save();
+    if (window.showToast && reason) {
+      window.showToast(`+${amount} XP · ${reason}`);
+    }
+    if (window.updateHUD) window.updateHUD();
+  }
+
+  function markCompleted(unitId, activityKey) {
+    state.completed[`${unitId}:${activityKey}`] = true;
+    checkAchievements();
+    save();
+  }
+
+  function isCompleted(unitId, activityKey) {
+    return !!state.completed[`${unitId}:${activityKey}`];
+  }
+
+  function recordSRS(unitId, wordEn, rating) {
+    const key = `${unitId}::${wordEn}`;
+    const prev = state.srs[key] || { level: 0, nextReview: 0 };
+    const now = Date.now();
+    let level = prev.level;
+    let deltaMs = 0;
+
+    if (rating === 'hard') {
+      level = 0;
+      deltaMs = 10 * 60 * 1000;
+    } else if (rating === 'medium') {
+      level = Math.min(4, Math.max(1, level));
+      deltaMs = 24 * 60 * 60 * 1000;
+    } else {
+      level = Math.min(5, level + 1);
+      deltaMs = level * 3 * 24 * 60 * 60 * 1000;
+    }
+
+    state.srs[key] = { level, rating, nextReview: now + deltaMs, lastSeen: now };
+    state.stats.cardsReviewed += 1;
+    checkAchievements();
+    save();
+  }
+
+  function getSRS(unitId, wordEn) {
+    return state.srs[`${unitId}::${wordEn}`] || null;
+  }
+
+  function addMistake(unitId, type, prompt, correct, explanation, cefr = 'A1') {
+    const id = `${unitId}:${type}:${correct}`;
+    if (!state.mistakes.some(m => m.id === id)) {
+      state.mistakes.unshift({ id, unitId, cefr, type, prompt, correct, explanation, ts: Date.now() });
+      if (state.mistakes.length > 150) state.mistakes.pop();
+      save();
+      if (window.updateHUD) window.updateHUD();
+    }
+  }
+
+  function removeMistake(id) {
+    state.mistakes = state.mistakes.filter(m => m.id !== id);
+    save();
+    if (window.updateHUD) window.updateHUD();
+  }
+
+  function recordBestTime(unitId, seconds) {
+    if (!state.bestTimes[unitId] || seconds < state.bestTimes[unitId]) {
+      state.bestTimes[unitId] = seconds;
+    }
+    state.stats.matchesWon += 1;
+    if (seconds < 25) unlockAchievement('speed_demon');
+    save();
+  }
+
+  function incStat(field, by = 1) {
+    state.stats[field] = (state.stats[field] || 0) + by;
+    checkAchievements();
+    save();
+  }
+
+  function setPref(key, value) {
+    state[key] = value;
+    save();
+  }
+
+  function getLevel() {
+    const lvl = Math.floor(state.xp / 150) + 1;
+    const titles = [
+      'Explorador Inicial', 'Viajero Curioso', 'Conversador Activo',
+      'Hablante Seguro', 'Estudiante Constante', 'Aventurero Bilingüe',
+      'Ciudadano Global', 'Comunicador Fluido', 'Estratega del Inglés', 'Maestro Políglota'
+    ];
+    return { level: lvl, title: titles[Math.min(lvl - 1, titles.length - 1)] };
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `english-master-progress-${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(text) {
+    const parsed = JSON.parse(text);
+    if (typeof parsed.xp !== 'number' || typeof parsed.completed !== 'object') {
+      throw new Error('Archivo de progreso no válido.');
+    }
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+    };
+    save();
+    return state;
+  }
+
+  function resetAll() {
+    state = structuredClone(DEFAULT_STATE);
+    save();
+  }
+
+  return {
+    getState: () => state,
+    ACHIEVEMENTS,
+    ACTIVITY_KEYS,
+    getAllUnits,
+    getUnitsByLevel,
+    getUnitProgress,
+    getLevelProgress,
+    addXP,
+    markCompleted,
+    isCompleted,
+    recordSRS,
+    getSRS,
+    addMistake,
+    removeMistake,
+    recordBestTime,
+    incStat,
+    setPref,
+    getLevel,
+    exportJSON,
+    importJSON,
+    resetAll
+  };
+})();

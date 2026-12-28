@@ -1,0 +1,595 @@
+/* =========================================================
+   app.js - Multi-Level CEFR Router (A1 -> C2), Level Selector,
+            Global SRS, Mistakes Bank, Achievements & Settings
+   ========================================================= */
+window.App = (function () {
+  let currentTab = 'home';
+  let currentUnitId = null;
+
+  const ACTIVITIES = [
+    { key: 'grammar', icon: '📘', title: 'Píldora de Gramática', desc: 'Reglas claras con tablas y audio' },
+    { key: 'flashcards', icon: '🧠', title: 'Flashcards SRS (3D)', desc: 'Repetición espaciada inteligente' },
+    { key: 'quiz', icon: '📝', title: 'Test Inteligente', desc: 'Preguntas clave con explicación' },
+    { key: 'sentences', icon: '🧩', title: 'Constructor de Frases', desc: 'Ordena bloques para formar oraciones' },
+    { key: 'listening', icon: '🎧', title: 'Oído y Dictado', desc: 'Escucha a velocidad normal o lenta' },
+    { key: 'roleplay', icon: '🎭', title: 'Simulador Roleplay', desc: 'Conversación real guiada con audio' },
+    { key: 'errors', icon: '🕵️', title: 'Caza el Error', desc: 'Corrige fallos típicos del español' },
+    { key: 'matching', icon: '⚡', title: 'Contrarreloj Parejas', desc: 'Une inglés y español contra el reloj' },
+    { key: 'hangman', icon: '🎮', title: 'Ahorcado Temático', desc: 'Adivina vocabulario con pista' },
+    { key: 'speaking', icon: '🎙️', title: 'Pronunciación', desc: 'Escucha y repite con micrófono' }
+  ];
+
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  window.showToast = function (msg) {
+    const wrap = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  };
+
+  window.updateHUD = function () {
+    const st = StorageManager.getState();
+    const lvl = StorageManager.getLevel();
+    document.getElementById('hudXP').textContent = `${st.xp} XP`;
+    document.getElementById('hudStreak').textContent = `${st.streak} d`;
+    document.getElementById('hudLevel').textContent = `Niv. ${lvl.level}`;
+    document.getElementById('brandBadge').textContent = `${st.selectedLevel} · A1–C2`;
+    document.getElementById('btnAccent').textContent = st.accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK';
+    document.getElementById('btnTheme').textContent = st.theme === 'dark' ? '☀️' : '🌙';
+    document.documentElement.setAttribute('data-theme', st.theme);
+
+    const mBadge = document.getElementById('mistakesBadge');
+    if (mBadge) {
+      mBadge.textContent = st.mistakes.length;
+      mBadge.style.display = st.mistakes.length > 0 ? 'inline-block' : 'none';
+    }
+  };
+
+  function selectLevel(cefr) {
+    StorageManager.setPref('selectedLevel', cefr);
+    updateHUD();
+    if (currentTab !== 'home') {
+      setTab('home');
+    } else {
+      render();
+    }
+  }
+
+  function setTab(tab) {
+    ExerciseEngine.cleanup();
+    currentTab = tab;
+    currentUnitId = null;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    render();
+  }
+
+  function openUnit(unitId) {
+    ExerciseEngine.cleanup();
+    currentUnitId = unitId;
+    currentTab = 'unit';
+    render();
+  }
+
+  function openUnitCurrent() {
+    if (currentUnitId) openUnit(currentUnitId);
+    else setTab('home');
+  }
+
+  function startActivity(unitId, key) {
+    ExerciseEngine.cleanup();
+    const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
+    if (!unit) return;
+    currentUnitId = unitId;
+    const main = document.getElementById('appMain');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const map = {
+      grammar: ExerciseEngine.renderGrammar,
+      flashcards: ExerciseEngine.renderFlashcards,
+      quiz: ExerciseEngine.renderQuiz,
+      sentences: ExerciseEngine.renderSentences,
+      listening: ExerciseEngine.renderListening,
+      roleplay: ExerciseEngine.renderRoleplay,
+      errors: ExerciseEngine.renderErrors,
+      matching: ExerciseEngine.renderMatching,
+      hangman: ExerciseEngine.renderHangman,
+      speaking: ExerciseEngine.renderSpeaking
+    };
+    if (map[key]) map[key](main, unit);
+  }
+
+  function renderLevelSelector(selectedCode) {
+    return `
+      <div class="level-selector-wrap">
+        <div class="level-selector" role="tablist" aria-label="Selector de nivel MCER">
+          ${window.CEFR_LEVELS.map(lvl => {
+            const units = StorageManager.getUnitsByLevel(lvl.code);
+            const hasContent = units.length > 0;
+            const pct = StorageManager.getLevelProgress(lvl.code);
+            const isActive = lvl.code === selectedCode;
+            const statusText = hasContent ? (pct > 0 ? `${pct}% · ${units.length} uds` : `${units.length} uds`) : 'Próximamente';
+            return `
+              <button
+                class="level-pill ${isActive ? 'active' : ''} ${hasContent ? 'has-content' : ''}"
+                style="--lvl-color:${lvl.color};"
+                role="tab"
+                aria-selected="${isActive}"
+                onclick="App.selectLevel('${lvl.code}')"
+              >
+                <span class="level-pill-code">${lvl.icon} ${lvl.code}</span>
+                <span class="level-pill-name">${esc(lvl.name)}</span>
+                <span class="level-pill-status">${statusText}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHome(main) {
+    const st = StorageManager.getState();
+    const userLvl = StorageManager.getLevel();
+    const selectedCode = st.selectedLevel || 'A1';
+    const cefrMeta = window.CEFR_LEVELS.find(l => l.code === selectedCode) || window.CEFR_LEVELS[0];
+    const units = StorageManager.getUnitsByLevel(selectedCode);
+    const levelPct = StorageManager.getLevelProgress(selectedCode);
+    const dailyPct = Math.min(100, Math.round((st.todayXp / st.dailyGoal) * 100));
+    const nextUnit = units.find(u => StorageManager.getUnitProgress(u.id) < 100) || units[0];
+
+    main.innerHTML = `
+      ${renderLevelSelector(selectedCode)}
+
+      <div class="hero-card" style="background:${cefrMeta.gradient};">
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">${esc(cefrMeta.fullTitle)} · Nivel ${userLvl.level} (${esc(userLvl.title)})</div>
+          <h1>${cefrMeta.icon} Academia Autónoma · ${cefrMeta.code} ${esc(cefrMeta.name)}</h1>
+          <p>${esc(cefrMeta.description)}</p>
+          <div class="hero-progress">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:5px;">
+              <span>Meta diaria: ${st.todayXp} / ${st.dailyGoal} XP</span>
+              <span>Dominio ${cefrMeta.code}: ${levelPct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${dailyPct}%"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${nextUnit
+            ? `<button class="btn btn-white" onclick="App.openUnit('${nextUnit.id}')">▶ Continuar ${cefrMeta.code} · Unidad ${nextUnit.number}</button>`
+            : `<button class="btn btn-white" onclick="App.selectLevel('A1')">🌱 Practicar Nivel A1</button>`}
+          <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.setTab('srs')">🧠 Repaso Rápido SRS</button>
+        </div>
+      </div>
+
+      ${units.length > 0 ? `
+        <h2 style="margin-bottom:16px;font-size:1.25rem;">Mapa de Situaciones Reales · Nivel ${cefrMeta.code} (${units.length} Unidades)</h2>
+        <div class="grid-units">
+          ${units.map(u => {
+            const pct = StorageManager.getUnitProgress(u.id);
+            return `
+              <div class="unit-card" onclick="App.openUnit('${u.id}')">
+                <div class="unit-top">
+                  <div>
+                    <div class="unit-num">Unidad ${u.number} · ${esc(u.cefr)}</div>
+                    <div class="unit-title">${esc(u.title)}</div>
+                  </div>
+                  <div class="unit-icon" style="background:${u.color};">${u.icon}</div>
+                </div>
+                <div class="unit-sub">${esc(u.subtitle)}</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${u.color};"></div></div>
+                <div class="unit-meta">
+                  <span>${u.vocab.length} palabras · 10 actividades</span>
+                  <span style="color:${pct === 100 ? 'var(--success)' : 'var(--primary)'};">${pct}%</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 style="margin-bottom:4px;">${cefrMeta.icon} Plan de Estudios Preparado · Nivel ${cefrMeta.code}</h2>
+              <p style="color:var(--text-muted);font-size:0.92rem;">La arquitectura ya está lista para cargar las unidades de este nivel en <code>data/${cefrMeta.code.toLowerCase()}/</code> y enlazarlas en <code>index.html</code>.</p>
+            </div>
+            <span class="pill" style="color:${cefrMeta.color};border-color:${cefrMeta.color};">📦 Listo para enchufar</span>
+          </div>
+          <div class="roadmap-grid">
+            ${(cefrMeta.plannedUnits || []).map((pu, idx) => `
+              <div class="roadmap-card">
+                <div class="roadmap-num" style="background:${cefrMeta.color};">${idx + 1}</div>
+                <div>
+                  <div style="font-weight:800;font-size:0.96rem;">${esc(pu.title)}</div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">${esc(pu.desc)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `}
+    `;
+  }
+
+  function renderUnit(main) {
+    const unit = StorageManager.getAllUnits().find(u => u.id === currentUnitId);
+    if (!unit) return setTab('home');
+    const pct = StorageManager.getUnitProgress(unit.id);
+
+    main.innerHTML = `
+      <div style="margin-bottom:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="App.setTab('home')">← Volver a la Ruta ${esc(unit.cefr)}</button>
+      </div>
+      <div class="card" style="border-top:5px solid ${unit.color};">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div class="unit-icon" style="background:${unit.color};width:60px;height:60px;font-size:2rem;">${unit.icon}</div>
+          <div style="flex:1;min-width:220px;">
+            <div class="unit-num">Unidad ${unit.number} · Nivel ${esc(unit.cefr)}</div>
+            <h1 style="font-size:1.55rem;">${esc(unit.title)}</h1>
+            <p style="color:var(--text-muted);">${esc(unit.subtitle)}</p>
+          </div>
+          <div style="text-align:right;min-width:120px;">
+            <div style="font-size:1.4rem;font-weight:800;color:${unit.color};">${pct}%</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Dominio</div>
+          </div>
+        </div>
+        <div class="progress-bar" style="margin-top:14px;"><div class="progress-fill" style="width:${pct}%;background:${unit.color};"></div></div>
+      </div>
+
+      <div class="activity-grid">
+        ${ACTIVITIES.map(a => {
+          const done = StorageManager.isCompleted(unit.id, a.key);
+          return `
+            <div class="activity-card ${done ? 'done' : ''}" onclick="App.startActivity('${unit.id}','${a.key}')">
+              ${done ? '<span class="activity-done-badge">✓ Hecho</span>' : ''}
+              <div class="activity-icon">${a.icon}</div>
+              <div class="activity-title">${a.title}</div>
+              <div class="activity-desc">${a.desc}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderSRS(main) {
+    const now = Date.now();
+    const allUnits = StorageManager.getAllUnits();
+    let filterLevel = 'ALL';
+
+    function buildVocab() {
+      const list = [];
+      allUnits.forEach(u => {
+        if (filterLevel !== 'ALL' && u.cefr !== filterLevel) return;
+        u.vocab.forEach(v => {
+          const srs = StorageManager.getSRS(u.id, v.en);
+          list.push({ ...v, _unitId: u.id, _cefr: u.cefr, _unitTitle: u.title, _srs: srs });
+        });
+      });
+      return list;
+    }
+
+    const availableLevels = [...new Set(allUnits.map(u => u.cefr))];
+
+    function draw() {
+      const allVocab = buildVocab();
+      const due = allVocab.filter(v => !v._srs || v._srs.nextReview <= now);
+      const mastered = allVocab.filter(v => v._srs && v._srs.level >= 3).length;
+
+      main.innerHTML = `
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+            <div>
+              <h2>🧠 Repaso Espaciado Global (SRS)</h2>
+              <p style="color:var(--text-muted);">Tienes <strong>${due.length}</strong> tarjetas listas para repasar hoy de un total de <strong>${allVocab.length}</strong> (${mastered} dominadas).</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="srsLevelFilter">
+                <option value="ALL" ${filterLevel === 'ALL' ? 'selected' : ''}>Todos los niveles</option>
+                ${availableLevels.map(c => `<option value="${c}" ${filterLevel === c ? 'selected' : ''}>Nivel ${c}</option>`).join('')}
+              </select>
+              <button class="btn btn-primary" id="btnStartGlobalSRS" ${due.length === 0 ? 'disabled' : ''}>▶ Repasar 15 tarjetas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3>📖 Diccionario Interactivo (${allVocab.length} palabras)</h3>
+            <input type="text" id="vocabSearch" placeholder="Buscar en inglés o español..." style="min-width:240px;" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="grammar-table">
+              <thead>
+                <tr><th>Nivel</th><th>Inglés</th><th>Español</th><th>Pronunciación</th><th>Unidad</th><th>Audio</th></tr>
+              </thead>
+              <tbody id="vocabTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      function renderRows(filter = '') {
+        const f = filter.toLowerCase().trim();
+        const filtered = f ? allVocab.filter(v => v.en.toLowerCase().includes(f) || v.es.toLowerCase().includes(f)) : allVocab;
+        document.getElementById('vocabTableBody').innerHTML = filtered.slice(0, 100).map(v => `
+          <tr>
+            <td><span class="pill" style="font-size:0.72rem;padding:2px 8px;">${esc(v._cefr)}</span></td>
+            <td><strong>${esc(v.en)}</strong></td>
+            <td>${esc(v.es)}</td>
+            <td style="font-family:monospace;color:var(--text-muted);">/${esc(v.pron)}/</td>
+            <td style="font-size:0.82rem;color:var(--text-muted);">${esc(v._unitTitle)}</td>
+            <td><button class="icon-btn" onclick="AudioEngine.speak('${esc(v.en).replace(/'/g, "\\'")}')">🔊</button></td>
+          </tr>
+        `).join('');
+      }
+      renderRows();
+      document.getElementById('vocabSearch').oninput = (e) => renderRows(e.target.value);
+      document.getElementById('srsLevelFilter').onchange = (e) => { filterLevel = e.target.value; draw(); };
+      document.getElementById('btnStartGlobalSRS').onclick = () => {
+        const batch = due.sort(() => Math.random() - 0.5).slice(0, 15);
+        ExerciseEngine.renderFlashcards(main, allUnits[0], batch, "App.setTab('srs')");
+      };
+    }
+
+    draw();
+  }
+
+  function renderMistakes(main) {
+    const mistakes = StorageManager.getState().mistakes;
+    if (mistakes.length === 0) {
+      main.innerHTML = `
+        <div class="card" style="text-align:center;padding:42px;">
+          <div style="font-size:3rem;">✨🛡️</div>
+          <h2 style="margin:10px 0;">¡Tu Banco de Fallos está limpio!</h2>
+          <p style="color:var(--text-muted);max-width:480px;margin:0 auto 18px;">Cuando falles alguna pregunta en cualquier nivel (A1–C2), aparecerá aquí automáticamente para que la domines.</p>
+          <button class="btn btn-primary" onclick="App.setTab('home')">Ir a practicar</button>
+        </div>
+      `;
+      return;
+    }
+
+    main.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2>🎯 Banco de Fallos (${mistakes.length})</h2>
+          <p style="color:var(--text-muted);">Repasa tus puntos débiles y márcalos como dominados cuando los tengas claros.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${mistakes.map(m => `
+          <div class="card" style="border-left:4px solid var(--danger);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;">
+                <span class="pill" style="font-size:0.75rem;margin-bottom:6px;">${esc(m.cefr || 'A1')} · ${esc(m.type)}</span>
+                <div style="font-weight:700;margin:4px 0;">${esc(m.prompt)}</div>
+                <div style="color:var(--success);font-weight:800;margin:4px 0;">✓ Respuesta correcta: ${esc(m.correct)}</div>
+                <div style="font-size:0.86rem;color:var(--text-muted);">${esc(m.explanation || '')}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="icon-btn" title="Escuchar" onclick="AudioEngine.speak('${esc(m.correct).replace(/'/g, "\\'")}')">🔊</button>
+                <button class="btn btn-success btn-sm" onclick="App.clearMistake('${esc(m.id)}')">✓ Ya lo domino</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function clearMistake(id) {
+    StorageManager.removeMistake(id);
+    StorageManager.addXP(5, 'Fallo superado');
+    render();
+  }
+
+  function renderProgress(main) {
+    const st = StorageManager.getState();
+    const lvl = StorageManager.getLevel();
+    const selectedCode = st.selectedLevel || 'A1';
+    const units = StorageManager.getUnitsByLevel(selectedCode);
+
+    main.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px;">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem;">⭐</div>
+          <div style="font-size:1.6rem;font-weight:800;">${st.xp}</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">XP Totales (Nivel ${lvl.level})</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem;">🔥</div>
+          <div style="font-size:1.6rem;font-weight:800;">${st.streak} días</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Racha actual</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem;">🧠</div>
+          <div style="font-size:1.6rem;font-weight:800;">${st.stats.cardsReviewed}</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Tarjetas SRS repasadas</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem;">🎭</div>
+          <div style="font-size:1.6rem;font-weight:800;">${st.stats.roleplaysDone}</div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Roleplays completados</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <h3 style="margin-bottom:14px;">🎓 Progreso Global por Nivel MCER (A1 → C2)</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${window.CEFR_LEVELS.map(c => {
+            const us = StorageManager.getUnitsByLevel(c.code);
+            const pct = StorageManager.getLevelProgress(c.code);
+            return `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;margin-bottom:4px;">
+                  <span>${c.icon} ${c.code} · ${esc(c.name)} ${us.length ? `(${us.length} unidades)` : '(Próximamente)'}</span>
+                  <span>${us.length ? `${pct}%` : '—'}</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c.color};"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      ${units.length ? `
+        <div class="card" style="margin-bottom:22px;">
+          <h3 style="margin-bottom:14px;">📊 Detalle de Unidades · Nivel ${selectedCode}</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${units.map(u => {
+              const pct = StorageManager.getUnitProgress(u.id);
+              return `
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;margin-bottom:4px;">
+                    <span>${u.icon} Unidad ${u.number}: ${esc(u.title)}</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${u.color};"></div></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="card">
+        <h3>🏆 Logros y Medallas (${st.achievements.length} / ${StorageManager.ACHIEVEMENTS.length})</h3>
+        <div class="badge-grid">
+          ${StorageManager.ACHIEVEMENTS.map(a => {
+            const ok = st.achievements.includes(a.id);
+            return `
+              <div class="badge-card ${ok ? 'unlocked' : ''}">
+                <div class="badge-icon">${a.icon}</div>
+                <div style="font-weight:800;">${esc(a.title)}</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">${esc(a.desc)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSettings(main) {
+    const st = StorageManager.getState();
+    main.innerHTML = `
+      <div class="exercise-shell">
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin-bottom:16px;">⚙️ Preferencias de Aprendizaje</h2>
+          <div style="display:grid;gap:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div><strong>Acento de audio (Web Speech API)</strong><div style="font-size:0.84rem;color:var(--text-muted);">Elige pronunciación americana o británica</div></div>
+              <select id="setAccent">
+                <option value="en-US" ${st.accent === 'en-US' ? 'selected' : ''}>🇺🇸 Inglés Americano (en-US)</option>
+                <option value="en-GB" ${st.accent === 'en-GB' ? 'selected' : ''}>🇬🇧 Inglés Británico (en-GB)</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div><strong>Meta diaria de experiencia (XP)</strong><div style="font-size:0.84rem;color:var(--text-muted);">Objetivo recomendado: 60 XP/día</div></div>
+              <select id="setGoal">
+                <option value="30" ${st.dailyGoal === 30 ? 'selected' : ''}>30 XP (Relajado)</option>
+                <option value="60" ${st.dailyGoal === 60 ? 'selected' : ''}>60 XP (Constante)</option>
+                <option value="120" ${st.dailyGoal === 120 ? 'selected' : ''}>120 XP (Intensivo)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin-bottom:10px;">💾 Copia de Seguridad Portátil</h2>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;">Tu progreso de todos los niveles (A1–C2) se guarda automáticamente en este navegador. Exporta un archivo JSON para llevar tu avance entre PC y móvil.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnExport">⬇️ Exportar progreso (.json)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              ⬆️ Importar progreso (.json)
+              <input type="file" id="fileImport" accept=".json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--danger);">
+          <h3 style="color:var(--danger);margin-bottom:8px;">⚠️ Zona de reinicio</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">Borra todo el historial local y empieza desde 0 XP.</p>
+          <button class="btn btn-danger btn-sm" id="btnReset">Reiniciar todo el progreso</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('setAccent').onchange = (e) => {
+      StorageManager.setPref('accent', e.target.value);
+      updateHUD();
+      AudioEngine.speak('Hello! Your accent is ready.');
+    };
+    document.getElementById('setGoal').onchange = (e) => {
+      StorageManager.setPref('dailyGoal', Number(e.target.value));
+      showToast('Meta diaria actualizada');
+    };
+    document.getElementById('btnExport').onclick = () => {
+      StorageManager.exportJSON();
+      showToast('Copia de seguridad descargada');
+    };
+    document.getElementById('fileImport').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          StorageManager.importJSON(reader.result);
+          updateHUD();
+          showToast('✅ Progreso restaurado con éxito');
+          setTab('home');
+        } catch (err) {
+          showToast('❌ ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+    document.getElementById('btnReset').onclick = () => {
+      if (confirm('¿Seguro que quieres borrar todo tu progreso local? Esta acción no se puede deshacer.')) {
+        StorageManager.resetAll();
+        updateHUD();
+        showToast('Progreso reiniciado');
+        setTab('home');
+      }
+    };
+  }
+
+  function render() {
+    const main = document.getElementById('appMain');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (currentTab === 'home') renderHome(main);
+    else if (currentTab === 'unit') renderUnit(main);
+    else if (currentTab === 'srs') renderSRS(main);
+    else if (currentTab === 'mistakes') renderMistakes(main);
+    else if (currentTab === 'progress') renderProgress(main);
+    else if (currentTab === 'settings') renderSettings(main);
+  }
+
+  function init() {
+    updateHUD();
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.onclick = () => setTab(btn.dataset.tab);
+    });
+    document.getElementById('brandHome').onclick = () => setTab('home');
+    document.getElementById('btnAccent').onclick = () => {
+      const cur = StorageManager.getState().accent;
+      StorageManager.setPref('accent', cur === 'en-US' ? 'en-GB' : 'en-US');
+      updateHUD();
+      AudioEngine.speak('Accent changed!');
+    };
+    document.getElementById('btnTheme').onclick = () => {
+      const cur = StorageManager.getState().theme;
+      StorageManager.setPref('theme', cur === 'dark' ? 'light' : 'dark');
+      updateHUD();
+    };
+    render();
+  }
+
+  return { init, selectLevel, setTab, openUnit, openUnitCurrent, startActivity, clearMistake };
+})();
+
+document.addEventListener('DOMContentLoaded', () => App.init());
