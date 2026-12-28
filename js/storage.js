@@ -1,10 +1,12 @@
 /* =========================================================
-   storage.js - Persistent localStorage (A1 -> C2), XP, Streaks,
-                SRS, Mistakes Bank, Official Exam Results & Backup
+   storage.js - Per-Profile Persistent localStorage (A1 -> C2),
+                XP, Streaks, SRS, Mistakes Bank, Exams & Backup
    ========================================================= */
 window.StorageManager = (function () {
-  const KEY = 'english_master_cefr_v2';
-  const LEGACY_KEY = 'english_a1_master_v1';
+  const BASE_KEY = 'english_master_cefr_v2';
+  const LEGACY_V1_KEY = 'english_a1_master_v1';
+
+  let activeProfileId = null;
 
   const DEFAULT_STATE = {
     selectedLevel: 'A1',
@@ -54,13 +56,36 @@ window.StorageManager = (function () {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function load() {
+  function storageKeyFor(profileId) {
+    return profileId ? `${BASE_KEY}_${profileId}` : BASE_KEY;
+  }
+
+  function normalizeState(parsed) {
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      examResults: parsed.examResults || {},
+      examHistory: parsed.examHistory || [],
+      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+    };
+  }
+
+  function loadForProfile(profileId) {
     try {
-      let raw = localStorage.getItem(KEY);
-      if (!raw) {
-        const legacy = localStorage.getItem(LEGACY_KEY);
-        if (legacy) {
-          const parsedOld = JSON.parse(legacy);
+      const key = storageKeyFor(profileId);
+      let raw = localStorage.getItem(key);
+
+      // Migrate previous single-user progress into Ricardo automatically if Ricardo is fresh
+      if (!raw && profileId === 'ricardo') {
+        const legacyV2 = localStorage.getItem(BASE_KEY);
+        if (legacyV2) {
+          const parsedV2 = normalizeState(JSON.parse(legacyV2));
+          localStorage.setItem(key, JSON.stringify(parsedV2));
+          return parsedV2;
+        }
+        const legacyV1 = localStorage.getItem(LEGACY_V1_KEY);
+        if (legacyV1) {
+          const parsedOld = JSON.parse(legacyV1);
           const migratedCompleted = {};
           Object.keys(parsedOld.completed || {}).forEach(k => {
             const nk = k.startsWith('unit') ? 'a1_' + k : k;
@@ -71,38 +96,53 @@ window.StorageManager = (function () {
             const nk = k.startsWith('unit') ? 'a1_' + k : k;
             migratedSrs[nk] = parsedOld.srs[k];
           });
-          return {
-            ...structuredClone(DEFAULT_STATE),
+          const migrated = normalizeState({
             ...parsedOld,
             completed: migratedCompleted,
-            srs: migratedSrs,
-            stats: { ...DEFAULT_STATE.stats, ...(parsedOld.stats || {}) }
-          };
+            srs: migratedSrs
+          });
+          localStorage.setItem(key, JSON.stringify(migrated));
+          return migrated;
         }
-        return structuredClone(DEFAULT_STATE);
       }
-      const parsed = JSON.parse(raw);
-      return {
-        ...structuredClone(DEFAULT_STATE),
-        ...parsed,
-        examResults: parsed.examResults || {},
-        examHistory: parsed.examHistory || [],
-        stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
-      };
+
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      return normalizeState(JSON.parse(raw));
     } catch (e) {
       console.warn('Error loading state:', e);
       return structuredClone(DEFAULT_STATE);
     }
   }
 
-  let state = load();
+  let state = structuredClone(DEFAULT_STATE);
 
   function save() {
+    if (!activeProfileId) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(storageKeyFor(activeProfileId), JSON.stringify(state));
     } catch (e) {
       console.warn('Error saving state:', e);
     }
+  }
+
+  function setActiveProfile(profileId) {
+    activeProfileId = profileId;
+    state = loadForProfile(profileId);
+    return state;
+  }
+
+  function getActiveProfile() {
+    if (!activeProfileId || !window.USER_PROFILES) return null;
+    return window.USER_PROFILES.find(p => p.id === activeProfileId) || null;
+  }
+
+  function getProfileSummary(profileId) {
+    const s = loadForProfile(profileId);
+    return {
+      xp: s.xp || 0,
+      streak: s.streak || 0,
+      selectedLevel: s.selectedLevel || 'A1'
+    };
   }
 
   function getAllUnits() {
@@ -310,11 +350,14 @@ window.StorageManager = (function () {
   }
 
   function exportJSON() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const prof = getActiveProfile();
+    const slug = prof ? prof.id : 'usuario';
+    const payload = { profileId: slug, profileName: prof ? prof.name : '', ...state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `english-master-progress-${todayStr()}.json`;
+    a.download = `english-master-${slug}-${todayStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -324,13 +367,7 @@ window.StorageManager = (function () {
     if (typeof parsed.xp !== 'number' || typeof parsed.completed !== 'object') {
       throw new Error('Archivo de progreso no válido.');
     }
-    state = {
-      ...structuredClone(DEFAULT_STATE),
-      ...parsed,
-      examResults: parsed.examResults || {},
-      examHistory: parsed.examHistory || [],
-      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
-    };
+    state = normalizeState(parsed);
     save();
     return state;
   }
@@ -343,6 +380,9 @@ window.StorageManager = (function () {
   return {
     getState: () => state,
     ACHIEVEMENTS,
+    setActiveProfile,
+    getActiveProfile,
+    getProfileSummary,
     getAllUnits,
     getUnitsByLevel,
     getUnitActivityKeys,

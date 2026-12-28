@@ -3,8 +3,10 @@
             Global SRS, Mistakes Bank, Achievements & Settings
    ========================================================= */
 window.App = (function () {
+  const SESSION_KEY = 'english_master_active_profile';
   let currentTab = 'home';
   let currentUnitId = null;
+  let pinKeyListener = null;
 
   const ACTIVITIES = [
     { key: 'grammar', icon: '📘', title: 'Píldora de Gramática', desc: 'Reglas claras con tablas y audio' },
@@ -49,6 +51,12 @@ window.App = (function () {
     document.getElementById('brandBadge').textContent = `${st.selectedLevel} · A1–C2`;
     document.getElementById('btnAccent').textContent = st.accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK';
     document.getElementById('btnTheme').textContent = st.theme === 'dark' ? '☀️' : '🌙';
+    const prof = StorageManager.getActiveProfile();
+    const profBtn = document.getElementById('btnProfileSwitch');
+    if (profBtn && prof) {
+      profBtn.innerHTML = `${prof.avatar} <span>${esc(prof.name)}</span> · 🚪`;
+      profBtn.style.borderColor = prof.color;
+    }
     document.documentElement.setAttribute('data-theme', st.theme);
 
     const mBadge = document.getElementById('mistakesBadge');
@@ -161,7 +169,7 @@ window.App = (function () {
       <div class="hero-card" style="background:${cefrMeta.gradient};">
         <div>
           <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">${esc(cefrMeta.fullTitle)} · Nivel ${userLvl.level} (${esc(userLvl.title)})</div>
-          <h1>${cefrMeta.icon} Academia Autónoma · ${cefrMeta.code} ${esc(cefrMeta.name)}</h1>
+          <h1>${cefrMeta.icon} ¡Hola, ${esc((StorageManager.getActiveProfile() || { name: '' }).name)}! · ${cefrMeta.code} ${esc(cefrMeta.name)}</h1>
           <p>${esc(cefrMeta.description)}</p>
           <div class="hero-progress">
             <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:5px;">
@@ -531,6 +539,10 @@ window.App = (function () {
         </div>
 
         <div class="card" style="margin-bottom:18px;">
+          <h2 style="margin-bottom:10px;">👤 Perfil Activo: ${esc((StorageManager.getActiveProfile() || { name: '' }).name)}</h2>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">Tu progreso, XP, racha, SRS y exámenes se guardan de forma independiente para tu perfil.</p>
+          <button class="btn btn-secondary btn-sm" style="margin-bottom:20px;" onclick="App.logoutProfile()">🚪 Cambiar de perfil</button>
+          <hr style="border:none;border-top:1px solid var(--border);margin-bottom:18px;" />
           <h2 style="margin-bottom:10px;">💾 Copia de Seguridad Portátil</h2>
           <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;">Tu progreso de todos los niveles (A1–C2) se guarda automáticamente en este navegador. Exporta un archivo JSON para llevar tu avance entre PC y móvil.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -589,6 +601,171 @@ window.App = (function () {
     };
   }
 
+
+  function detachPinKeyboard() {
+    if (pinKeyListener) {
+      document.removeEventListener('keydown', pinKeyListener);
+      pinKeyListener = null;
+    }
+  }
+
+  function logoutProfile() {
+    ExerciseEngine.cleanup();
+    if (window.ExamCenter) ExamCenter.cleanup();
+    if (window.AudioEngine) AudioEngine.stop();
+    sessionStorage.removeItem(SESSION_KEY);
+    renderProfileGate();
+  }
+
+  function enterProfile(profile) {
+    detachPinKeyboard();
+    StorageManager.setActiveProfile(profile.id);
+    sessionStorage.setItem(SESSION_KEY, profile.id);
+    const topbar = document.getElementById('appTopbar');
+    if (topbar) topbar.style.display = '';
+    currentTab = 'home';
+    currentUnitId = null;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+    updateHUD();
+    showToast(`👋 ¡Bienvenido/a, ${profile.name}!`);
+    render();
+  }
+
+  function renderProfileGate() {
+    detachPinKeyboard();
+    const topbar = document.getElementById('appTopbar');
+    if (topbar) topbar.style.display = 'none';
+    document.documentElement.setAttribute('data-theme', 'light');
+
+    const main = document.getElementById('appMain');
+    const profiles = window.USER_PROFILES || [];
+    let selectedProfile = null;
+    let enteredPin = '';
+    let errorMsg = '';
+
+    function drawGate() {
+      if (!selectedProfile) {
+        detachPinKeyboard();
+        main.innerHTML = `
+          <div class="profile-gate">
+            <div class="profile-gate-header">
+              <div style="font-size:2.6rem;margin-bottom:6px;">🇬🇧</div>
+              <h1>English Master · Academia Familiar</h1>
+              <p>Selecciona tu perfil e introduce tu PIN para entrar a tu curso personal (A1 → C2).</p>
+            </div>
+            <div class="profile-grid">
+              ${profiles.map(p => {
+                const sum = StorageManager.getProfileSummary(p.id);
+                return `
+                  <button class="profile-card" data-pid="${p.id}" style="--p-color:${p.color};">
+                    <div class="profile-avatar" style="background:${p.gradient};">${p.avatar}</div>
+                    <div class="profile-name">${esc(p.name)}</div>
+                    <div class="profile-meta">
+                      <span>Nivel ${esc(sum.selectedLevel)}</span> · <span>⭐ ${sum.xp} XP</span>
+                    </div>
+                    <div class="profile-lock">🔒 Introducir PIN</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        main.querySelectorAll('.profile-card').forEach(btn => {
+          btn.onclick = () => {
+            selectedProfile = profiles.find(p => p.id === btn.dataset.pid);
+            enteredPin = '';
+            errorMsg = '';
+            drawGate();
+          };
+        });
+        return;
+      }
+
+      // PIN entry view for selectedProfile
+      main.innerHTML = `
+        <div class="profile-gate">
+          <div class="pin-card">
+            <button class="btn btn-secondary btn-sm" id="pinBackBtn" style="align-self:flex-start;margin-bottom:10px;">← Cambiar perfil</button>
+            <div class="profile-avatar" style="background:${selectedProfile.gradient};margin:0 auto 10px;">${selectedProfile.avatar}</div>
+            <h2 style="margin-bottom:4px;">Hola, ${esc(selectedProfile.name)}</h2>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:18px;">Introduce tu PIN de 4 dígitos para acceder a tu progreso</p>
+
+            <div class="pin-dots ${errorMsg ? 'shake' : ''}" id="pinDots">
+              ${[0, 1, 2, 3].map(i => `<span class="pin-dot ${i < enteredPin.length ? 'filled' : ''}" style="${i < enteredPin.length ? `background:${selectedProfile.color};border-color:${selectedProfile.color};` : ''}"></span>`).join('')}
+            </div>
+
+            <div class="pin-error" id="pinError">${esc(errorMsg)}</div>
+
+            <div class="pin-keypad">
+              ${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => `
+                <button class="pin-key ${k === 'C' || k === '⌫' ? 'pin-key-fn' : ''}" data-k="${k}">${k}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      function handleDigit(k) {
+        errorMsg = '';
+        if (k === 'C') {
+          enteredPin = '';
+          drawGate();
+          return;
+        }
+        if (k === '⌫') {
+          enteredPin = enteredPin.slice(0, -1);
+          drawGate();
+          return;
+        }
+        if (/^[0-9]$/.test(k) && enteredPin.length < 4) {
+          enteredPin += k;
+          if (enteredPin.length === 4) {
+            if (enteredPin === selectedProfile.pin) {
+              enterProfile(selectedProfile);
+              return;
+            } else {
+              errorMsg = '❌ PIN incorrecto. Inténtalo de nuevo.';
+              enteredPin = '';
+              drawGate();
+              return;
+            }
+          }
+          drawGate();
+        }
+      }
+
+      document.getElementById('pinBackBtn').onclick = () => {
+        selectedProfile = null;
+        enteredPin = '';
+        errorMsg = '';
+        drawGate();
+      };
+      main.querySelectorAll('.pin-key').forEach(btn => {
+        btn.onclick = () => handleDigit(btn.dataset.k);
+      });
+
+      detachPinKeyboard();
+      pinKeyListener = (e) => {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          handleDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleDigit('⌫');
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          selectedProfile = null;
+          enteredPin = '';
+          errorMsg = '';
+          drawGate();
+        }
+      };
+      document.addEventListener('keydown', pinKeyListener);
+    }
+
+    drawGate();
+  }
+
   function render() {
     const main = document.getElementById('appMain');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -602,11 +779,12 @@ window.App = (function () {
   }
 
   function init() {
-    updateHUD();
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.onclick = () => setTab(btn.dataset.tab);
     });
     document.getElementById('brandHome').onclick = () => setTab('home');
+    const profBtn = document.getElementById('btnProfileSwitch');
+    if (profBtn) profBtn.onclick = () => logoutProfile();
     document.getElementById('btnAccent').onclick = () => {
       const cur = StorageManager.getState().accent;
       StorageManager.setPref('accent', cur === 'en-US' ? 'en-GB' : 'en-US');
@@ -618,10 +796,21 @@ window.App = (function () {
       StorageManager.setPref('theme', cur === 'dark' ? 'light' : 'dark');
       updateHUD();
     };
-    render();
+
+    const savedSessionId = sessionStorage.getItem(SESSION_KEY);
+    const savedProfile = (window.USER_PROFILES || []).find(p => p.id === savedSessionId);
+    if (savedProfile) {
+      StorageManager.setActiveProfile(savedProfile.id);
+      const topbar = document.getElementById('appTopbar');
+      if (topbar) topbar.style.display = '';
+      updateHUD();
+      render();
+    } else {
+      renderProfileGate();
+    }
   }
 
-  return { init, selectLevel, setTab, openUnit, openUnitCurrent, startActivity, clearMistake };
+  return { init, selectLevel, setTab, openUnit, openUnitCurrent, startActivity, clearMistake, logoutProfile };
 })();
 
 document.addEventListener('DOMContentLoaded', () => App.init());

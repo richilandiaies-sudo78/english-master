@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="appTopbar" style="display:none;">
     <div class="topbar-inner">
       <div class="brand" id="brandHome">
         <span>🇬🇧</span>
@@ -17,6 +17,7 @@
         <span class="brand-badge" id="brandBadge">A1 · A1–C2</span>
       </div>
       <div class="hud">
+        <button class="profile-switch-btn" id="btnProfileSwitch" title="Cambiar de perfil">👤 Perfil · 🚪</button>
         <span class="pill xp">⭐ <span id="hudXP">0 XP</span></span>
         <span class="pill streak">🔥 <span id="hudStreak">0 d</span></span>
         <span class="pill" id="hudLevel">Niv. 1</span>
@@ -38,6 +39,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Catálogo de niveles MCER (A1 a C2) -->
+  <script src="js/profiles.js"></script>
   <script src="js/levels.js"></script>
 
   <!-- ==================== NIVEL A1 (10 Unidades) ==================== -->
