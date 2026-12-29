@@ -156,6 +156,9 @@ window.ReadingLibrary = (function () {
     let checked = false;
     let reflectionDraft = '';
     let showSampleRef = false;
+    let refAiResult = null;
+    let refAiLoading = false;
+    let refAiError = '';
     let activeLine = -1;
 
     const fullPlainText = item.isDialogue
@@ -328,9 +331,13 @@ window.ReadingLibrary = (function () {
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   ${AudioEngine.supportsRecognition() ? `<button class="btn btn-secondary btn-sm" id="rdDictate">🎙️ Dictar con micrófono</button>` : ''}
+                  <button class="btn btn-primary btn-sm" id="rdAiEvalBtn" ${countWords(reflectionDraft) < 6 || refAiLoading ? 'disabled' : ''}>${refAiLoading ? '⏳ Corrigiendo...' : '🤖 Corregir con IA'}</button>
                   <button class="btn btn-secondary btn-sm" id="rdShowSample">${showSampleRef ? '🙈 Ocultar ejemplo' : '💡 Ver ejemplo de respuesta'}</button>
                 </div>
                 <span style="font-size:0.82rem;color:var(--text-muted);">Palabras: <strong id="rdRefCount">${countWords(reflectionDraft)}</strong></span>
+              </div>
+              <div id="rdAiFeedback" style="margin-top:12px;">
+                ${refAiError ? `<div class="ai-eval-card" style="border-color:var(--danger);"><strong style="color:var(--danger);">❌ Error IA:</strong> ${esc(refAiError)}</div>` : ''}
               </div>
               ${showSampleRef ? `
                 <div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--success-soft);border:1px solid var(--success);font-size:0.92rem;">
@@ -395,6 +402,38 @@ window.ReadingLibrary = (function () {
           reflectionDraft = e.target.value;
           const cnt = document.getElementById('rdRefCount');
           if (cnt) cnt.textContent = countWords(reflectionDraft);
+          const rBtn = document.getElementById('rdAiEvalBtn');
+          if (rBtn) rBtn.disabled = countWords(reflectionDraft) < 6 || refAiLoading;
+        };
+      }
+      const rdAiFb = document.getElementById('rdAiFeedback');
+      if (refAiResult && rdAiFb && window.AIWritingEvaluator) {
+        AIWritingEvaluator.renderFeedback(rdAiFb, refAiResult, item.cefr || 'B1');
+      }
+      const rdAiBtn = document.getElementById('rdAiEvalBtn');
+      if (rdAiBtn) {
+        rdAiBtn.onclick = async () => {
+          if (!window.AIWritingEvaluator || !AIWritingEvaluator.isConfigured()) {
+            if (window.AIWritingEvaluator && rdAiFb) AIWritingEvaluator.renderUnconfiguredNotice(rdAiFb);
+            return;
+          }
+          refAiError = '';
+          refAiLoading = true;
+          draw();
+          try {
+            refAiResult = await AIWritingEvaluator.evaluateReadingReflection({
+              text: reflectionDraft,
+              level: item.cefr || 'B1',
+              title: item.title || '',
+              prompt: item.reflection.prompt || ''
+            });
+            StorageManager.addXP(10, 'Reflexión de lectura corregida con IA');
+          } catch (err) {
+            refAiError = err.message;
+          } finally {
+            refAiLoading = false;
+            draw();
+          }
         };
       }
       const refSampleBtn = document.getElementById('rdShowSample');

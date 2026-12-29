@@ -511,13 +511,44 @@ window.App = (function () {
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button class="icon-btn" title="Escuchar" onclick="AudioEngine.speak('${esc(m.correct).replace(/'/g, "\\'")}')">🔊</button>
                 ${StorageManager.getAllUnits().some(u => u.id === m.unitId) ? `<button class="btn btn-secondary btn-sm" onclick="App.openGrammarLesson('${esc(m.unitId)}')">📘 Repasar regla</button>` : ''}
+                <button class="btn btn-primary btn-sm" data-ai-mistake="${esc(m.id)}">💡 Explicar con IA</button>
                 <button class="btn btn-success btn-sm" onclick="App.clearMistake('${esc(m.id)}')">✓ Ya lo domino</button>
               </div>
             </div>
+            <div class="ai-mistake-box" id="aiMistake_${esc(m.id)}"></div>
           </div>
         `).join('')}
       </div>
     `;
+    main.querySelectorAll('[data-ai-mistake]').forEach(btn => {
+      btn.onclick = async () => {
+        const mid = btn.dataset.aiMistake;
+        const m = mistakes.find(x => x.id === mid);
+        const box = document.getElementById(`aiMistake_${mid}`);
+        if (!m || !box) return;
+        if (!window.AIWritingEvaluator || !AIWritingEvaluator.isConfigured()) {
+          if (window.AIWritingEvaluator) AIWritingEvaluator.renderUnconfiguredNotice(box);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = '⏳ Explicando...';
+        try {
+          const data = await AIWritingEvaluator.explainMistake({
+            prompt: m.prompt,
+            correct: m.correct,
+            level: m.cefr || 'B1',
+            explanation: m.explanation || ''
+          });
+          AIWritingEvaluator.renderMistakeExplanation(box, data);
+          btn.textContent = '🔄 Reexplicar';
+          btn.disabled = false;
+        } catch (err) {
+          box.innerHTML = `<div class="ai-eval-card" style="margin-top:8px;border-color:var(--danger);"><strong style="color:var(--danger);">❌ Error IA:</strong> ${esc(err.message)}</div>`;
+          btn.textContent = '💡 Explicar con IA';
+          btn.disabled = false;
+        }
+      };
+    });
   }
 
   function clearMistake(id) {

@@ -1662,6 +1662,9 @@ window.ExerciseEngine = (function () {
     let monoTimer = null;
     let monoLeft = sp.monologue ? sp.monologue.durationSec : 60;
     let showModel = false;
+    let spAiResult = null;
+    let spAiLoading = false;
+    let spAiError = '';
 
     const canSR = AudioEngine.supportsRecognition();
     const canRec = AudioEngine.supportsRecording();
@@ -1816,6 +1819,17 @@ window.ExerciseEngine = (function () {
 
             ${analyzerHTML}
 
+            ${transcript && !isRecording && wc >= 6 ? `
+              <div style="margin-top:12px;text-align:left;">
+                <button class="btn btn-primary btn-sm" id="spAiEvalBtn" ${spAiLoading ? 'disabled' : ''}>
+                  ${spAiLoading ? '⏳ Evaluando tu Speaking con IA...' : '🤖 Evaluar mi Speaking con IA'}
+                </button>
+                <div id="spAiFeedback" style="margin-top:10px;">
+                  ${spAiError ? `<div class="ai-eval-card" style="border-color:var(--danger);"><strong style="color:var(--danger);">❌ Error IA:</strong> ${esc(spAiError)}</div>` : ''}
+                </div>
+              </div>
+            ` : ''}
+
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;">
               <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : '⭐ Ver y escuchar respuesta modelo B1'}</button>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1837,11 +1851,42 @@ window.ExerciseEngine = (function () {
         </div>
       `;
 
-      document.getElementById('spTabInt').onclick = () => { stopAll(); mode = 'interview'; showModel = false; transcript = ''; draw(); };
-      document.getElementById('spTabMono').onclick = () => { stopAll(); mode = 'monologue'; showModel = false; transcript = ''; monoLeft = mono.durationSec; draw(); };
+      document.getElementById('spTabInt').onclick = () => { stopAll(); mode = 'interview'; showModel = false; transcript = ''; spAiResult = null; spAiError = ''; draw(); };
+      document.getElementById('spTabMono').onclick = () => { stopAll(); mode = 'monologue'; showModel = false; transcript = ''; spAiResult = null; spAiError = ''; monoLeft = mono.durationSec; draw(); };
       const askBtn = document.getElementById('spAskAudio');
       if (askBtn) askBtn.onclick = () => AudioEngine.speak(q.q, 0.94);
       document.getElementById('spStartStop').onclick = () => toggleSpeak(mode === 'monologue');
+      const spAiFb = document.getElementById('spAiFeedback');
+      if (spAiResult && spAiFb && window.AIWritingEvaluator) {
+        AIWritingEvaluator.renderFeedback(spAiFb, spAiResult, unit.cefr || 'B1');
+      }
+      const spAiBtn = document.getElementById('spAiEvalBtn');
+      if (spAiBtn) {
+        spAiBtn.onclick = async () => {
+          if (!window.AIWritingEvaluator || !AIWritingEvaluator.isConfigured()) {
+            if (window.AIWritingEvaluator && spAiFb) AIWritingEvaluator.renderUnconfiguredNotice(spAiFb);
+            return;
+          }
+          spAiError = '';
+          spAiLoading = true;
+          draw();
+          try {
+            spAiResult = await AIWritingEvaluator.evaluateSpeaking({
+              transcript,
+              level: unit.cefr || 'B1',
+              mode,
+              prompt: mode === 'interview' ? q.q : mono.prompt,
+              keywords: mode === 'interview' ? (q.keywords || []) : (mono.connectors || [])
+            });
+            StorageManager.addXP(20, 'Evaluación IA de Speaking');
+          } catch (err) {
+            spAiError = err.message;
+          } finally {
+            spAiLoading = false;
+            draw();
+          }
+        };
+      }
       document.getElementById('spShowModel').onclick = () => { showModel = !showModel; draw(); };
       if (showModel) {
         document.getElementById('spModelAudio').onclick = () => AudioEngine.speak(mode === 'interview' ? q.model : mono.model, 0.94);

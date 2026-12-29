@@ -330,12 +330,70 @@ window.AIWritingEvaluator = (() => {
     };
   }
 
+
+  async function postEndpoint(path, payload) {
+    const base = getWorkerUrl();
+    if (!base) throw new Error('UNCONFIGURED');
+    const res = await fetch(`${base}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const detail = Array.isArray(data.details) && data.details.length ? ` (${data.details.join(' · ')})` : '';
+      throw new Error((data.error || `Error del servidor (${res.status})`) + detail);
+    }
+    return data;
+  }
+
+  async function evaluateSpeaking(payload) {
+    return postEndpoint('/evaluate-speaking', payload);
+  }
+
+  async function evaluateReadingReflection(payload) {
+    return postEndpoint('/evaluate-reading-reflection', payload);
+  }
+
+  async function explainMistake(payload) {
+    return postEndpoint('/explain-mistake', payload);
+  }
+
+  function renderMistakeExplanation(container, data) {
+    if (!container || !data) return;
+    const exList = Array.isArray(data.examples) ? data.examples : [];
+    container.innerHTML = `
+      <div class="ai-eval-card" style="margin-top:10px;border-color:var(--primary);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong>💡 ${esc(data.ruleTitle || 'Explicación detallada')}</strong>
+          <span class="pill" style="font-size:0.72rem;background:var(--primary-soft);color:var(--primary);font-weight:700;">🤖 ${esc(data.providerLabel || data.provider || 'IA')}</span>
+        </div>
+        <p style="font-size:0.9rem;margin-bottom:8px;line-height:1.55;">${esc(data.explanationEs || '')}</p>
+        ${data.tipEs ? `<div style="padding:8px 10px;border-radius:8px;background:var(--warning-soft);font-size:0.84rem;margin-bottom:8px;"><strong>Truco rápido:</strong> ${esc(data.tipEs)}</div>` : ''}
+        ${exList.length ? `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${exList.map(ex => `
+              <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:0.86rem;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div><strong>${esc(ex.en)}</strong><div style="color:var(--text-muted);font-size:0.82rem;">${esc(ex.es)}</div></div>
+                <button class="icon-btn" style="width:28px;height:28px;flex-shrink:0;" onclick="AudioEngine.speak('${esc(ex.en).replace(/'/g, "\\'")}', 0.94)">🔊</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   return {
     getWorkerUrl,
     setWorkerUrl,
     isConfigured,
     testConnection,
     evaluateWriting,
+    evaluateSpeaking,
+    evaluateReadingReflection,
+    explainMistake,
+    renderMistakeExplanation,
     renderFeedback,
     renderUnconfiguredNotice,
     renderSettingsCard

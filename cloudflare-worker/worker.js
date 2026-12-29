@@ -136,7 +136,157 @@ export default {
       );
     }
 
-    return jsonResponse({ error: 'Ruta no encontrada. Usa GET /health o POST /evaluate-writing.' }, 404, corsHeaders);
+
+    // 3) Endpoint de evaluación de Speaking (Laboratorio Oral)
+    if (request.method === 'POST' && url.pathname === '/evaluate-speaking') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const transcript = String(body.transcript || '').trim();
+      const level = String(body.level || 'B1').toUpperCase();
+      const mode = String(body.mode || 'interview');
+      const prompt = String(body.prompt || '');
+      const keywords = Array.isArray(body.keywords) ? body.keywords : [];
+
+      if (transcript.length < 15) {
+        return jsonResponse({ error: 'La intervención es demasiado corta. Habla al menos unas frases en inglés antes de evaluar.' }, 400, corsHeaders);
+      }
+      const sysPrompt = `You are an official, encouraging Cambridge English & EOI oral examiner for CEFR level ${level}.
+Evaluate the student's spoken English transcript (note: minor speech-to-text punctuation slips should be forgiven; focus on real spoken grammar, vocabulary, fluency/cohesion and task relevance).
+Return ALL feedback, comments, summary, strengths and explanations in clear, natural Spanish.
+Keep "original", "corrected", and "improvedVersion" in natural spoken English.
+Return ONLY valid JSON:
+{
+  "overallScore": 0-100,
+  "cefrEstimate": "A1|A2|B1|B2|C1|C2",
+  "passed": true|false,
+  "rubric": {
+    "content": { "score": 0-5, "max": 5, "comment": "Adecuación a la pregunta y extensión en español" },
+    "communicative": { "score": 0-5, "max": 5, "comment": "Fluidez, naturalidad y tono oral en español" },
+    "organisation": { "score": 0-5, "max": 5, "comment": "Conectores y cohesión del discurso en español" },
+    "language": { "score": 0-5, "max": 5, "comment": "Gramática y vocabulario hablado en español" }
+  },
+  "summary": "Valoración oral constructiva en español (2-3 frases).",
+  "strengths": ["Punto fuerte 1 en español", "Punto fuerte 2 en español"],
+  "corrections": [
+    {
+      "original": "phrase from transcript",
+      "corrected": "more natural spoken English phrase",
+      "explanation": "Explicación clara en español",
+      "type": "grammar|vocab|fluency|register"
+    }
+  ],
+  "improvedVersion": "Natural spoken model response at level ${level} preserving the student's own ideas."
+}`;
+      const usrPrompt = `CEFR Level: ${level}
+Mode: ${mode === 'monologue' ? 'Timed Monologue' : 'Examiner Interview Question'}
+Prompt: ${prompt}
+Target keywords/connectors: ${keywords.join(', ') || '(None)'}
+
+STUDENT SPOKEN TRANSCRIPT:
+"""
+${transcript}
+"""
+
+Evaluate now and return ONLY the strict JSON object.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizeEvaluation);
+    }
+
+    // 4) Endpoint de corrección de Reflexiones de Lectura (Reading)
+    if (request.method === 'POST' && url.pathname === '/evaluate-reading-reflection') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const text = String(body.text || '').trim();
+      const level = String(body.level || 'B1').toUpperCase();
+      const title = String(body.title || '');
+      const prompt = String(body.prompt || '');
+
+      if (text.length < 15) {
+        return jsonResponse({ error: 'Escribe al menos 1 o 2 frases en inglés antes de corregir.' }, 400, corsHeaders);
+      }
+      const sysPrompt = `You are a supportive English tutor for Spanish-speaking learners at CEFR level ${level}.
+Evaluate this short reading reflection (2-4 sentences). Write ALL feedback and explanations in clear Spanish.
+Keep "original", "corrected", and "improvedVersion" in natural English.
+Return ONLY valid JSON:
+{
+  "overallScore": 0-100,
+  "cefrEstimate": "A1|A2|B1|B2|C1|C2",
+  "passed": true|false,
+  "rubric": {
+    "content": { "score": 0-5, "max": 5, "comment": "Respuesta a la pregunta en español" },
+    "communicative": { "score": 0-5, "max": 5, "comment": "Naturalidad y tono en español" },
+    "organisation": { "score": 0-5, "max": 5, "comment": "Conectores y claridad en español" },
+    "language": { "score": 0-5, "max": 5, "comment": "Gramática y vocabulario en español" }
+  },
+  "summary": "Valoración breve y motivadora en español (1-2 frases).",
+  "strengths": ["Acierto 1 en español"],
+  "corrections": [
+    {
+      "original": "exact phrase from student",
+      "corrected": "corrected natural English phrase",
+      "explanation": "Explicación clara en español",
+      "type": "grammar|vocab|spelling|style"
+    }
+  ],
+  "improvedVersion": "Polished 2-4 sentence version at level ${level} keeping the student's ideas."
+}`;
+      const usrPrompt = `CEFR Level: ${level}
+Reading title: ${title}
+Reflection prompt: ${prompt}
+
+STUDENT REFLECTION:
+"""
+${text}
+"""
+
+Evaluate now and return ONLY the strict JSON object.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizeEvaluation);
+    }
+
+    // 5) Endpoint de explicación detallada para Banco de Fallos
+    if (request.method === 'POST' && url.pathname === '/explain-mistake') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const prompt = String(body.prompt || '').trim();
+      const correct = String(body.correct || '').trim();
+      const level = String(body.level || 'B1').toUpperCase();
+      const existing = String(body.explanation || '').trim();
+
+      const sysPrompt = `You are a clear, friendly English teacher for Spanish-speaking students (CEFR ${level}).
+Explain concisely in Spanish WHY the correct answer is right, contrasting it with the typical Spanish speaker trap, and give 2 practical English examples with Spanish translation.
+Return ONLY valid JSON:
+{
+  "ruleTitle": "Nombre corto de la regla en español",
+  "explanationEs": "Explicación clara y directa en español (2-4 frases)",
+  "tipEs": "Truco rápido para no volver a fallarla",
+  "examples": [
+    { "en": "Example sentence 1", "es": "Traducción 1" },
+    { "en": "Example sentence 2", "es": "Traducción 2" }
+  ]
+}`;
+      const usrPrompt = `CEFR Level: ${level}
+Question / Mistake context: ${prompt}
+Correct answer: ${correct}
+Short note already shown: ${existing}
+
+Return ONLY the strict JSON object.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, (obj) => ({
+        ruleTitle: String(obj.ruleTitle || 'Regla clave'),
+        explanationEs: String(obj.explanationEs || ''),
+        tipEs: String(obj.tipEs || ''),
+        examples: Array.isArray(obj.examples) ? obj.examples.slice(0, 3).map(e => ({ en: String(e?.en || ''), es: String(e?.es || '') })) : []
+      }));
+    }
+
+    return jsonResponse({ error: 'Ruta no encontrada. Usa /health, /evaluate-writing, /evaluate-speaking, /evaluate-reading-reflection o /explain-mistake.' }, 404, corsHeaders);
   }
 };
 
@@ -352,4 +502,39 @@ function normalizeEvaluation(obj, fallbackLevel) {
       : [],
     improvedVersion: String(obj.improvedVersion || '')
   };
+}
+
+
+async function runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizer) {
+  const attempts = [];
+  const errors = [];
+
+  if (env.GEMINI_API_KEY && env.GEMINI_API_KEY.trim()) {
+    attempts.push('gemini');
+    try {
+      const raw = await callGemini(env.GEMINI_API_KEY.trim(), sysPrompt, usrPrompt);
+      const parsed = normalizer(parseJsonSafe(raw), level);
+      return jsonResponse({ ...parsed, provider: 'gemini', providerLabel: 'Google Gemini' }, 200, corsHeaders);
+    } catch (err) { errors.push(`Gemini: ${err.message}`); }
+  }
+  if (env.GROQ_API_KEY && env.GROQ_API_KEY.trim()) {
+    attempts.push('groq');
+    try {
+      const raw = await callGroq(env.GROQ_API_KEY.trim(), sysPrompt, usrPrompt);
+      const parsed = normalizer(parseJsonSafe(raw), level);
+      return jsonResponse({ ...parsed, provider: 'groq', providerLabel: 'Groq (Llama 3.3 70B)' }, 200, corsHeaders);
+    } catch (err) { errors.push(`Groq: ${err.message}`); }
+  }
+  if (env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim()) {
+    attempts.push('openrouter');
+    try {
+      const raw = await callOpenRouter(env.OPENROUTER_API_KEY.trim(), sysPrompt, usrPrompt);
+      const parsed = normalizer(parseJsonSafe(raw), level);
+      return jsonResponse({ ...parsed, provider: 'openrouter', providerLabel: 'OpenRouter Free' }, 200, corsHeaders);
+    } catch (err) { errors.push(`OpenRouter: ${err.message}`); }
+  }
+  if (!attempts.length) {
+    return jsonResponse({ error: 'No hay ninguna API key configurada en Cloudflare Workers.' }, 503, corsHeaders);
+  }
+  return jsonResponse({ error: 'Todos los proveedores gratuitos están temporalmente saturados.', details: errors }, 502, corsHeaders);
 }

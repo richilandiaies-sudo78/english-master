@@ -4,7 +4,7 @@
    - Offline cache fallback so the app works without signal
    - Never intercepts Firebase / cross-origin API calls
    ========================================================= */
-const CACHE_NAME = 'english-master-pwa-v6';
+const CACHE_NAME = 'english-master-pwa-v7';
 const ASSETS = [
   "./",
   "./index.html",
