@@ -428,6 +428,14 @@ window.ReadingLibrary = (function () {
               prompt: item.reflection.prompt || ''
             });
             StorageManager.addXP(10, 'Reflexión de lectura corregida con IA');
+            if (StorageManager.recordAiEvaluation && refAiResult) {
+              StorageManager.recordAiEvaluation({
+                kind: 'reading', cefr: item.cefr || 'B1', title: `Lectura · ${item.title}`,
+                score: refAiResult.overallScore, cefrEstimate: refAiResult.cefrEstimate,
+                passed: refAiResult.passed, summary: refAiResult.summary,
+                improvedVersion: refAiResult.improvedVersion, provider: refAiResult.providerLabel || refAiResult.provider
+              });
+            }
           } catch (err) {
             refAiError = err.message;
           } finally {

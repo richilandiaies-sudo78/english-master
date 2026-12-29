@@ -120,7 +120,7 @@ window.App = (function () {
   }
 
   function setTab(tab) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentTab = tab;
     currentUnitId = null;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -128,7 +128,7 @@ window.App = (function () {
   }
 
   function openUnit(unitId) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentUnitId = unitId;
     currentTab = 'unit';
     render();
@@ -142,7 +142,7 @@ window.App = (function () {
   function openGrammarManual(level = 'ALL', subTab = 'topics') {
     ExerciseEngine.cleanup();
     if (window.ExamCenter) ExamCenter.cleanup();
-    if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentTab = 'home';
     currentUnitId = null;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
@@ -160,8 +160,22 @@ window.App = (function () {
     startActivity(unitId, 'grammar');
   }
 
+  function openConversation(level) {
+    ExerciseEngine.cleanup();
+    if (window.ExamCenter) ExamCenter.cleanup();
+    if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    if (window.ConversationLab) ConversationLab.cleanup();
+    if (level) StorageManager.setPref('selectedLevel', level);
+    currentTab = 'conversation';
+    currentUnitId = null;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'conversation'));
+    const main = document.getElementById('appMain');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.ConversationLab) ConversationLab.renderCatalog(main, level || StorageManager.getState().selectedLevel || 'A1');
+  }
+
   function startActivity(unitId, key) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
     if (!unit) return;
     currentUnitId = unitId;
@@ -247,6 +261,7 @@ window.App = (function () {
           ${nextUnit
             ? `<button class="btn btn-white" onclick="App.openUnit('${nextUnit.id}')">▶ Continuar ${cefrMeta.code} · Unidad ${nextUnit.number}</button>`
             : `<button class="btn btn-white" onclick="App.selectLevel('A1')">🌱 Practicar Nivel A1</button>`}
+          <button class="btn btn-secondary" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);font-weight:700;" onclick="App.openConversation('${cefrMeta.code}')">💬 Conversación y Debates IA ${cefrMeta.code}</button>
           ${units.length > 0 ? `<button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.openGrammarManual('${cefrMeta.code}', 'topics')">📘 Guía gramatical ${cefrMeta.code}</button>` : ''}
           <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.setTab('exams')">🎓 Simulacros Cambridge / EOI</button>
         </div>
@@ -256,6 +271,7 @@ window.App = (function () {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
           <h2 style="font-size:1.25rem;">Mapa de Situaciones Reales · Nivel ${cefrMeta.code} (${units.length} Unidades) · Gramática y Práctica</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="App.openConversation('${cefrMeta.code}')">💬 Conversación IA ${cefrMeta.code}</button>
             <button class="btn btn-secondary btn-sm" onclick="App.openGrammarManual('${cefrMeta.code}', 'topics')">📘 Ver temario ${cefrMeta.code}</button>
             <button class="btn btn-secondary btn-sm" onclick="App.openGrammarManual('${cefrMeta.code}', 'verbs')">⚡ Verbos irregulares</button>
           </div>
@@ -640,6 +656,36 @@ window.App = (function () {
             `;
           }).join('')}
         </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3 style="margin-bottom:12px;">🤖 Historial de Evaluaciones IA (${(st.aiHistory || []).length})</h3>
+        ${(st.aiHistory && st.aiHistory.length) ? `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${st.aiHistory.slice(0, 15).map(h => {
+              const kMap = { writing: '✉️ Writing', speaking: '🗣️ Speaking', reading: '📖 Lectura', conversation: '💬 Conversación' };
+              const kLabel = kMap[h.kind] || '🤖 IA';
+              return `
+                <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid ${h.passed ? 'var(--success)' : 'var(--warning)'};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <div>
+                      <span class="pill" style="font-size:0.72rem;margin-right:6px;">${kLabel} · ${esc(h.cefr)}</span>
+                      <strong>${esc(h.title)}</strong>
+                    </div>
+                    <span class="pill" style="font-weight:800;color:${h.passed ? 'var(--success)' : 'var(--warning)'};">${h.score}% · Est. ${esc(h.cefrEstimate || h.cefr)} · ${esc(h.date || '')}</span>
+                  </div>
+                  <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;">${esc(h.summary || '')}</div>
+                  ${h.improvedVersion ? `
+                    <details style="margin-top:6px;font-size:0.84rem;">
+                      <summary style="cursor:pointer;font-weight:700;color:var(--primary);">✨ Ver versión mejorada</summary>
+                      <div style="margin-top:6px;padding:10px;border-radius:8px;background:var(--surface);white-space:pre-line;line-height:1.5;">${esc(h.improvedVersion)}</div>
+                    </details>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<p style="font-size:0.88rem;color:var(--text-muted);">Aún no tienes informes guardados. Corrige un Writing, Speaking, Reflexión o Conversación IA y se guardará automáticamente aquí (y en la nube con Firebase).</p>`}
       </div>
     `;
   }
@@ -1121,6 +1167,7 @@ window.App = (function () {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (currentTab === 'home') renderHome(main);
     else if (currentTab === 'unit') renderUnit(main);
+    else if (currentTab === 'conversation') ConversationLab.renderCatalog(main, StorageManager.getState().selectedLevel || 'A1');
     else if (currentTab === 'readings') ReadingLibrary.renderCatalog(main);
     else if (currentTab === 'exams') ExamCenter.renderCatalog(main);
     else if (currentTab === 'srs') renderSRS(main);
@@ -1172,7 +1219,7 @@ window.App = (function () {
     }
   }
 
-  return { init, selectLevel, setTab, openUnit, openUnitCurrent, openGrammarManual, openGrammarLesson, startActivity, clearMistake, logoutProfile };
+  return { init, selectLevel, setTab, openUnit, openUnitCurrent, openGrammarManual, openGrammarLesson, openConversation, startActivity, clearMistake, logoutProfile };
 })();
 
 document.addEventListener('DOMContentLoaded', () => App.init());

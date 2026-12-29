@@ -26,6 +26,7 @@ window.StorageManager = (function () {
     bestTimes: {},      // { "a1_unit01": 18.4 }
     examResults: {},    // { "exam_ket_01": { bestPct: 88, grade: 'Merit', attempts: 2, lastDate: '...' } }
     examHistory: [],    // [{ examId, title, board, pct, grade, date }]
+    aiHistory: [],      // [{ id, kind, cefr, title, score, cefrEstimate, passed, summary, improvedVersion, provider, date }]
     achievements: [],   // ['first_xp', ...]
     stats: {
       quizzesDone: 0,
@@ -34,7 +35,8 @@ window.StorageManager = (function () {
       matchesWon: 0,
       hangmanWon: 0,
       cardsReviewed: 0,
-      examsPassed: 0
+      examsPassed: 0,
+      conversationsDone: 0
     }
   };
 
@@ -70,6 +72,7 @@ window.StorageManager = (function () {
       explicitReset: !!(parsed && parsed.explicitReset),
       examResults: (parsed && parsed.examResults) || {},
       examHistory: (parsed && parsed.examHistory) || [],
+      aiHistory: (parsed && parsed.aiHistory) || [],
       stats: { ...DEFAULT_STATE.stats, ...((parsed && parsed.stats) || {}) }
     };
   }
@@ -82,6 +85,7 @@ window.StorageManager = (function () {
       Object.keys(st.srs || {}).length > 0 ||
       Object.keys(st.examResults || {}).length > 0 ||
       (st.examHistory || []).length > 0 ||
+      (st.aiHistory || []).length > 0 ||
       (st.mistakes || []).length > 0
     );
   }
@@ -406,6 +410,34 @@ window.StorageManager = (function () {
     return state;
   }
 
+
+  function recordAiEvaluation(entry) {
+    if (!entry) return;
+    if (!Array.isArray(state.aiHistory)) state.aiHistory = [];
+    state.aiHistory.unshift({
+      id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      kind: String(entry.kind || 'writing'),
+      cefr: String(entry.cefr || 'B1'),
+      title: String(entry.title || 'Evaluación IA'),
+      score: Number(entry.score) || 0,
+      cefrEstimate: String(entry.cefrEstimate || entry.cefr || ''),
+      passed: Boolean(entry.passed),
+      summary: String(entry.summary || ''),
+      improvedVersion: String(entry.improvedVersion || ''),
+      provider: String(entry.provider || ''),
+      date: new Date().toLocaleDateString('es-ES')
+    });
+    if (state.aiHistory.length > 40) state.aiHistory = state.aiHistory.slice(0, 40);
+    if (entry.kind === 'conversation') {
+      state.stats.conversationsDone = (state.stats.conversationsDone || 0) + 1;
+    }
+    save();
+  }
+
+  function getAiHistory() {
+    return Array.isArray(state.aiHistory) ? state.aiHistory : [];
+  }
+
   function resetAll() {
     state = structuredClone(DEFAULT_STATE);
     state.explicitReset = true;
@@ -429,6 +461,8 @@ window.StorageManager = (function () {
     markCompleted,
     isCompleted,
     recordExamResult,
+    recordAiEvaluation,
+    getAiHistory,
     recordSRS,
     getSRS,
     addMistake,

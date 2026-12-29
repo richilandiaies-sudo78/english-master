@@ -33,7 +33,7 @@ export default {
       return jsonResponse(
         {
           ok: anyActive,
-          service: 'English Master AI Writing Evaluator',
+          service: 'English Master AI Multi-Skill Hub (v8)',
           providers,
           message: anyActive
             ? 'Proxy operativo con cascada de IA gratuita.'
@@ -286,7 +286,171 @@ Return ONLY the strict JSON object.`;
       }));
     }
 
-    return jsonResponse({ error: 'Ruta no encontrada. Usa /health, /evaluate-writing, /evaluate-speaking, /evaluate-reading-reflection o /explain-mistake.' }, 404, corsHeaders);
+
+    // 6) Endpoint de turno de Conversación IA (Sliding Window + JSON breve + Groq prioritario por velocidad)
+    if (request.method === 'POST' && url.pathname === '/conversation-turn') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const level = String(body.level || 'B1').toUpperCase();
+      const topicTitle = String(body.topicTitle || 'General English Conversation');
+      const scenario = String(body.scenario || '');
+      const aiRole = String(body.aiRole || 'friendly native English conversation partner');
+      const targetVocab = Array.isArray(body.targetVocab) ? body.targetVocab.slice(0, 10) : [];
+      const userMessage = String(body.userMessage || '').trim();
+      const history = Array.isArray(body.history) ? body.history.slice(-6) : []; // Sliding window: max 6 turns
+
+      if (!userMessage || userMessage.length < 2) {
+        return jsonResponse({ error: 'Escribe o dicta tu respuesta en inglés.' }, 400, corsHeaders);
+      }
+      if (userMessage.length > 1200) {
+        return jsonResponse({ error: 'El turno es demasiado largo (máximo 1200 caracteres).' }, 400, corsHeaders);
+      }
+
+      const sysPrompt = `You are roleplaying as a ${aiRole} in a live English practice conversation with a Spanish-speaking learner at CEFR level ${level}.
+Topic: ${topicTitle}. Scenario: ${scenario}.
+RULES:
+- Reply naturally IN CHARACTER in English strictly calibrated to CEFR ${level} (short, lively, 2-3 sentences max, ending with a natural follow-up question to keep the conversation flowing).
+- Provide a brief natural Spanish translation of your reply in "replyEs".
+- Check the student's LAST message: ONLY if there is a genuine grammar/vocabulary/register mistake for level ${level}, provide "correction" (the corrected English sentence) and "tipEs" (1 concise sentence in Spanish explaining why). If the student's message is good/natural, return "" for both "correction" and "tipEs".
+- Gently encourage or weave in target vocabulary when natural: ${targetVocab.join(', ') || 'none'}.
+- Return ONLY valid JSON (no markdown fences):
+{
+  "replyEn": "Your natural in-character English reply (2-3 sentences).",
+  "replyEs": "Traducción breve al español de tu respuesta.",
+  "correction": "",
+  "tipEs": ""
+}`;
+
+      const histText = history.length
+        ? history.map(h => `${h.role === 'user' ? 'STUDENT' : 'PARTNER'}: ${String(h.text || '').slice(0, 350)}`).join('\n')
+        : '(Conversation just started)';
+
+      const usrPrompt = `RECENT CONVERSATION (last turns):
+${histText}
+
+STUDENT'S NEW MESSAGE:
+"${userMessage}"
+
+Respond in character and return ONLY the strict JSON object.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, (obj) => ({
+        replyEn: String(obj.replyEn || "That's interesting! Could you tell me a bit more?"),
+        replyEs: String(obj.replyEs || ''),
+        correction: String(obj.correction || '').trim(),
+        tipEs: String(obj.tipEs || '').trim()
+      }), ['groq', 'gemini', 'openrouter']);
+    }
+
+    // 7) Endpoint de preparación rápida para Tema Libre personalizado
+    if (request.method === 'POST' && url.pathname === '/conversation-prep') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const level = String(body.level || 'B1').toUpperCase();
+      const customTopic = String(body.customTopic || '').trim();
+      const tone = String(body.tone || 'friendly');
+      if (customTopic.length < 3) {
+        return jsonResponse({ error: 'Describe brevemente el tema que quieres practicar.' }, 400, corsHeaders);
+      }
+
+      const sysPrompt = `You are an expert Cambridge/EOI English teacher designing a quick pre-conversation warm-up for a Spanish-speaking student at CEFR level ${level}.
+Topic requested: "${customTopic}". Tone: ${tone}.
+Return ONLY valid JSON:
+{
+  "aiName": "Short character name and role (e.g. Alex (Interviewer))",
+  "aiRole": "concise English role description",
+  "scenario": "Descripción breve del contexto en español (1-2 frases)",
+  "goal": "Objetivo comunicativo breve en español",
+  "openerEn": "Natural engaging opening message in English at level ${level} (1-2 sentences ending with a question).",
+  "openerEs": "Traducción al español del mensaje inicial.",
+  "vocab": [
+    { "en": "term 1", "es": "traducción", "pron": "pronunciación aproximada", "ex": "Short example in English." }
+  ],
+  "phrases": [
+    { "en": "useful idiom or connector", "es": "traducción", "use": "cuándo usarla" }
+  ],
+  "starters": ["Possible opening reply 1 in English", "Possible opening reply 2 in English"]
+}
+Provide 5 vocab items, 4 phrases, and 2 starters calibrated strictly to level ${level}.`;
+
+      const usrPrompt = `Generate the custom conversation warm-up for "${customTopic}" at CEFR ${level}. Return ONLY strict JSON.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, (obj) => ({
+        aiName: String(obj.aiName || 'Alex (Tutor)'),
+        aiRole: String(obj.aiRole || 'friendly English conversation partner'),
+        scenario: String(obj.scenario || customTopic),
+        goal: String(obj.goal || 'Mantén una conversación fluida de 4 a 6 turnos.'),
+        openerEn: String(obj.openerEn || `Hi! Let's talk about ${customTopic}. What are your thoughts on it?`),
+        openerEs: String(obj.openerEs || ''),
+        vocab: Array.isArray(obj.vocab) ? obj.vocab.slice(0, 6).map(v => ({
+          en: String(v?.en || ''), es: String(v?.es || ''), pron: String(v?.pron || ''), ex: String(v?.ex || '')
+        })) : [],
+        phrases: Array.isArray(obj.phrases) ? obj.phrases.slice(0, 5).map(p => ({
+          en: String(p?.en || ''), es: String(p?.es || ''), use: String(p?.use || '')
+        })) : [],
+        starters: Array.isArray(obj.starters) ? obj.starters.slice(0, 3).map(String) : []
+      }), ['groq', 'gemini', 'openrouter']);
+    }
+
+    // 8) Endpoint de evaluación final de Conversación IA (rúbrica oficial)
+    if (request.method === 'POST' && url.pathname === '/evaluate-conversation') {
+      let body;
+      try { body = await request.json(); } catch {
+        return jsonResponse({ error: 'JSON inválido en la petición.' }, 400, corsHeaders);
+      }
+      const level = String(body.level || 'B1').toUpperCase();
+      const topicTitle = String(body.topicTitle || 'Conversación');
+      const userTurns = Array.isArray(body.userTurns) ? body.userTurns.map(String).filter(Boolean) : [];
+      const usedVocab = Array.isArray(body.usedVocab) ? body.usedVocab : [];
+
+      if (userTurns.length < 1) {
+        return jsonResponse({ error: 'Participa al menos en 1 o 2 turnos antes de evaluar la conversación.' }, 400, corsHeaders);
+      }
+
+      const sysPrompt = `You are an official Cambridge English & EOI speaking examiner for CEFR level ${level}.
+Evaluate the student's performance across their turns in this conversation on "${topicTitle}".
+Write ALL feedback, comments, summary, strengths and explanations in clear, natural Spanish.
+Keep "original", "corrected", and "improvedVersion" in natural English.
+Return ONLY valid JSON:
+{
+  "overallScore": 0-100,
+  "cefrEstimate": "A1|A2|B1|B2|C1|C2",
+  "passed": true|false,
+  "rubric": {
+    "content": { "score": 0-5, "max": 5, "comment": "Desarrollo de ideas e interacción en español" },
+    "communicative": { "score": 0-5, "max": 5, "comment": "Naturalidad, fluidez y registro en español" },
+    "organisation": { "score": 0-5, "max": 5, "comment": "Cohesión y conectores conversacionales en español" },
+    "language": { "score": 0-5, "max": 5, "comment": "Gramática, precisión y variedad léxica en español" }
+  },
+  "summary": "Valoración global constructiva en español (2-3 frases).",
+  "strengths": ["Punto fuerte 1 en español", "Punto fuerte 2 en español"],
+  "corrections": [
+    {
+      "original": "phrase from student's turns",
+      "corrected": "natural corrected English phrase",
+      "explanation": "Explicación clara en español",
+      "type": "grammar|vocab|register|fluency"
+    }
+  ],
+  "improvedVersion": "A polished 3-4 sentence summary/model intervention at level ${level} showing how a strong speaker would express the student's key ideas."
+}`;
+
+      const usrPrompt = `CEFR Level: ${level}
+Topic: ${topicTitle}
+Target vocabulary used by student: ${usedVocab.join(', ') || '(None)'}
+
+STUDENT'S TURNS IN ORDER:
+${userTurns.map((t, i) => `Turn ${i + 1}: ${t}`).join('\n')}
+
+Evaluate now and return ONLY the strict JSON object.`;
+
+      return await runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizeEvaluation, ['gemini', 'groq', 'openrouter']);
+    }
+
+    return jsonResponse({ error: 'Ruta no encontrada. Usa /health, /evaluate-writing, /evaluate-speaking, /evaluate-reading-reflection, /explain-mistake, /conversation-turn, /conversation-prep o /evaluate-conversation.' }, 404, corsHeaders);
   }
 };
 
@@ -505,33 +669,33 @@ function normalizeEvaluation(obj, fallbackLevel) {
 }
 
 
-async function runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizer) {
+async function runCascade(env, sysPrompt, usrPrompt, level, corsHeaders, normalizer, order = ['gemini', 'groq', 'openrouter']) {
   const attempts = [];
   const errors = [];
 
-  if (env.GEMINI_API_KEY && env.GEMINI_API_KEY.trim()) {
-    attempts.push('gemini');
-    try {
-      const raw = await callGemini(env.GEMINI_API_KEY.trim(), sysPrompt, usrPrompt);
-      const parsed = normalizer(parseJsonSafe(raw), level);
-      return jsonResponse({ ...parsed, provider: 'gemini', providerLabel: 'Google Gemini' }, 200, corsHeaders);
-    } catch (err) { errors.push(`Gemini: ${err.message}`); }
-  }
-  if (env.GROQ_API_KEY && env.GROQ_API_KEY.trim()) {
-    attempts.push('groq');
-    try {
-      const raw = await callGroq(env.GROQ_API_KEY.trim(), sysPrompt, usrPrompt);
-      const parsed = normalizer(parseJsonSafe(raw), level);
-      return jsonResponse({ ...parsed, provider: 'groq', providerLabel: 'Groq (Llama 3.3 70B)' }, 200, corsHeaders);
-    } catch (err) { errors.push(`Groq: ${err.message}`); }
-  }
-  if (env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim()) {
-    attempts.push('openrouter');
-    try {
-      const raw = await callOpenRouter(env.OPENROUTER_API_KEY.trim(), sysPrompt, usrPrompt);
-      const parsed = normalizer(parseJsonSafe(raw), level);
-      return jsonResponse({ ...parsed, provider: 'openrouter', providerLabel: 'OpenRouter Free' }, 200, corsHeaders);
-    } catch (err) { errors.push(`OpenRouter: ${err.message}`); }
+  for (const prov of order) {
+    if (prov === 'gemini' && env.GEMINI_API_KEY && env.GEMINI_API_KEY.trim()) {
+      attempts.push('gemini');
+      try {
+        const raw = await callGemini(env.GEMINI_API_KEY.trim(), sysPrompt, usrPrompt);
+        const parsed = normalizer(parseJsonSafe(raw), level);
+        return jsonResponse({ ...parsed, provider: 'gemini', providerLabel: 'Google Gemini' }, 200, corsHeaders);
+      } catch (err) { errors.push(`Gemini: ${err.message}`); }
+    } else if (prov === 'groq' && env.GROQ_API_KEY && env.GROQ_API_KEY.trim()) {
+      attempts.push('groq');
+      try {
+        const raw = await callGroq(env.GROQ_API_KEY.trim(), sysPrompt, usrPrompt);
+        const parsed = normalizer(parseJsonSafe(raw), level);
+        return jsonResponse({ ...parsed, provider: 'groq', providerLabel: 'Groq (Llama 3.3 70B)' }, 200, corsHeaders);
+      } catch (err) { errors.push(`Groq: ${err.message}`); }
+    } else if (prov === 'openrouter' && env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim()) {
+      attempts.push('openrouter');
+      try {
+        const raw = await callOpenRouter(env.OPENROUTER_API_KEY.trim(), sysPrompt, usrPrompt);
+        const parsed = normalizer(parseJsonSafe(raw), level);
+        return jsonResponse({ ...parsed, provider: 'openrouter', providerLabel: 'OpenRouter Free' }, 200, corsHeaders);
+      } catch (err) { errors.push(`OpenRouter: ${err.message}`); }
+    }
   }
   if (!attempts.length) {
     return jsonResponse({ error: 'No hay ninguna API key configurada en Cloudflare Workers.' }, 503, corsHeaders);

@@ -414,6 +414,14 @@ window.ExamCenter = (function () {
               maxWords: it.maxWords
             });
             AIWritingEvaluator.renderFeedback(box, res, exam.cefr || 'B1');
+            if (StorageManager.recordAiEvaluation && res) {
+              StorageManager.recordAiEvaluation({
+                kind: 'writing', cefr: exam.cefr || 'B1', title: `Simulacro · ${exam.title}`,
+                score: res.overallScore, cefrEstimate: res.cefrEstimate,
+                passed: res.passed, summary: res.summary,
+                improvedVersion: res.improvedVersion, provider: res.providerLabel || res.provider
+              });
+            }
             btn.textContent = '🔄 Volver a evaluar con IA';
             btn.disabled = false;
           } catch (err) {

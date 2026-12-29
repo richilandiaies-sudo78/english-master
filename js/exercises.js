@@ -1618,6 +1618,14 @@ window.ExerciseEngine = (function () {
               maxWords: wr.maxWords || 260
             });
             StorageManager.addXP(15, 'Corrección IA de Writing');
+            if (StorageManager.recordAiEvaluation && aiResult) {
+              StorageManager.recordAiEvaluation({
+                kind: 'writing', cefr: unit.cefr || 'B1', title: wr.title || unit.title,
+                score: aiResult.overallScore, cefrEstimate: aiResult.cefrEstimate,
+                passed: aiResult.passed, summary: aiResult.summary,
+                improvedVersion: aiResult.improvedVersion, provider: aiResult.providerLabel || aiResult.provider
+              });
+            }
           } catch (err) {
             aiError = err.message === 'UNCONFIGURED' ? 'Configura tu Cloudflare Worker en Ajustes.' : err.message;
           } finally {
@@ -1744,7 +1752,7 @@ window.ExerciseEngine = (function () {
         analyzerHTML = `
           <div class="feedback-box ${wc >= minTarget ? 'ok' : 'err'}" style="text-align:left;margin-top:14px;">
             <div style="font-weight:800;margin-bottom:6px;">
-              📊 Análisis B1 de tu intervención: <strong>${wc} palabras</strong> ${wc >= minTarget ? '✅ (Buena extensión)' : `(intenta hablar al menos ${minTarget} palabras)`}
+              📊 Análisis ${esc(unit.cefr || 'B1')} de tu intervención: <strong>${wc} palabras</strong> ${wc >= minTarget ? '✅ (Buena extensión)' : `(intenta hablar al menos ${minTarget} palabras)`}
             </div>
             <div style="font-size:0.86rem;">
               Conectores / palabras clave usadas (${used.length}/${targetWords.length}):
@@ -1756,7 +1764,7 @@ window.ExerciseEngine = (function () {
 
       container.innerHTML = `
         <div class="exercise-shell">
-          ${headerHTML(unit, 'Laboratorio Oral Oficial B1', 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
+          ${headerHTML(unit, `Laboratorio Oral Oficial ${unit.cefr || 'B1'}`, 'ExerciseEngine.cleanup(); App.openUnitCurrent()')}
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
               <span class="pill xp">🗣️ ${esc(sp.examStyle)}</span>
@@ -1777,7 +1785,7 @@ window.ExerciseEngine = (function () {
                   <button class="btn btn-primary btn-sm" id="spAskAudio">🔊 Escuchar pregunta</button>
                 </div>
                 <div style="margin-top:10px;font-size:0.82rem;color:var(--text-muted);">
-                  <strong>Ideas / conectores B1 recomendados:</strong> ${q.keywords.map(k => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(k)}</span>`).join('')}
+                  <strong>Ideas / conectores ${esc(unit.cefr || 'B1')} recomendados:</strong> ${q.keywords.map(k => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(k)}</span>`).join('')}
                 </div>
               </div>
             ` : `
@@ -1791,7 +1799,7 @@ window.ExerciseEngine = (function () {
                   ${mono.points.map(pt => `<li style="margin-bottom:4px;">${esc(pt)}</li>`).join('')}
                 </ul>
                 <div style="font-size:0.82rem;color:var(--text-muted);">
-                  <strong>Conectores B1 objetivo:</strong> ${mono.connectors.map(c => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(c)}</span>`).join('')}
+                  <strong>Conectores ${esc(unit.cefr || 'B1')} objetivo:</strong> ${mono.connectors.map(c => `<span class="pill" style="font-size:0.74rem;padding:2px 8px;margin:2px;">${esc(c)}</span>`).join('')}
                 </div>
               </div>
             `}
@@ -1831,7 +1839,7 @@ window.ExerciseEngine = (function () {
             ` : ''}
 
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;">
-              <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : '⭐ Ver y escuchar respuesta modelo B1'}</button>
+              <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : '⭐ Ver y escuchar respuesta modelo ${esc(unit.cefr || 'B1')}'}</button>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${mode === 'interview' && qIdx < sp.interview.length - 1 ? `<button class="btn btn-primary btn-sm" id="spNextQ">Siguiente pregunta →</button>` : ''}
                 <button class="btn btn-success btn-sm" id="spDoneBtn">✅ Completar Speaking Lab (+45 XP)</button>
@@ -1841,7 +1849,7 @@ window.ExerciseEngine = (function () {
             ${showModel ? `
               <div style="margin-top:14px;padding:16px;border-radius:12px;background:var(--success-soft);border:1.5px solid var(--success);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <strong>⭐ Respuesta Modelo B1</strong>
+                  <strong>⭐ Respuesta Modelo ${esc(unit.cefr || 'B1')}</strong>
                   <button class="btn btn-secondary btn-sm" id="spModelAudio">🔊 Escuchar modelo</button>
                 </div>
                 <div style="font-weight:600;line-height:1.6;">${esc(mode === 'interview' ? q.model : mono.model)}</div>
@@ -1879,6 +1887,14 @@ window.ExerciseEngine = (function () {
               keywords: mode === 'interview' ? (q.keywords || []) : (mono.connectors || [])
             });
             StorageManager.addXP(20, 'Evaluación IA de Speaking');
+            if (StorageManager.recordAiEvaluation && spAiResult) {
+              StorageManager.recordAiEvaluation({
+                kind: 'speaking', cefr: unit.cefr || 'B1', title: `${unit.title} (${mode === 'monologue' ? 'Monólogo' : 'Entrevista'})`,
+                score: spAiResult.overallScore, cefrEstimate: spAiResult.cefrEstimate,
+                passed: spAiResult.passed, summary: spAiResult.summary,
+                improvedVersion: spAiResult.improvedVersion, provider: spAiResult.providerLabel || spAiResult.provider
+              });
+            }
           } catch (err) {
             spAiError = err.message;
           } finally {

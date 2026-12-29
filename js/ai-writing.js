@@ -65,21 +65,7 @@ window.AIWritingEvaluator = (() => {
   }
 
   async function evaluateWriting(payload) {
-    const base = getWorkerUrl();
-    if (!base) {
-      throw new Error('UNCONFIGURED');
-    }
-    const res = await fetch(`${base}/evaluate-writing`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const detail = Array.isArray(data.details) && data.details.length ? ` (${data.details.join(' · ')})` : '';
-      throw new Error((data.error || `Error del servidor (${res.status})`) + detail);
-    }
-    return data;
+    return postEndpoint('/evaluate-writing', payload, true);
   }
 
   function typeLabel(t) {
@@ -331,9 +317,25 @@ window.AIWritingEvaluator = (() => {
   }
 
 
-  async function postEndpoint(path, payload) {
+  function cacheKeyFor(path, payload) {
+    try {
+      const s = path + '::' + JSON.stringify(payload);
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return 'em_ai_cache_' + h;
+    } catch { return null; }
+  }
+
+  async function postEndpoint(path, payload, useCache = false) {
     const base = getWorkerUrl();
     if (!base) throw new Error('UNCONFIGURED');
+    const cKey = useCache ? cacheKeyFor(path, payload) : null;
+    if (cKey) {
+      try {
+        const hit = sessionStorage.getItem(cKey);
+        if (hit) return JSON.parse(hit);
+      } catch {}
+    }
     const res = await fetch(`${base}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -344,19 +346,34 @@ window.AIWritingEvaluator = (() => {
       const detail = Array.isArray(data.details) && data.details.length ? ` (${data.details.join(' · ')})` : '';
       throw new Error((data.error || `Error del servidor (${res.status})`) + detail);
     }
+    if (cKey) {
+      try { sessionStorage.setItem(cKey, JSON.stringify(data)); } catch {}
+    }
     return data;
   }
 
   async function evaluateSpeaking(payload) {
-    return postEndpoint('/evaluate-speaking', payload);
+    return postEndpoint('/evaluate-speaking', payload, true);
   }
 
   async function evaluateReadingReflection(payload) {
-    return postEndpoint('/evaluate-reading-reflection', payload);
+    return postEndpoint('/evaluate-reading-reflection', payload, true);
   }
 
   async function explainMistake(payload) {
-    return postEndpoint('/explain-mistake', payload);
+    return postEndpoint('/explain-mistake', payload, true);
+  }
+
+  async function conversationTurn(payload) {
+    return postEndpoint('/conversation-turn', payload, false);
+  }
+
+  async function prepareCustomTopic(payload) {
+    return postEndpoint('/conversation-prep', payload, false);
+  }
+
+  async function evaluateConversation(payload) {
+    return postEndpoint('/evaluate-conversation', payload, true);
   }
 
   function renderMistakeExplanation(container, data) {
@@ -393,6 +410,9 @@ window.AIWritingEvaluator = (() => {
     evaluateSpeaking,
     evaluateReadingReflection,
     explainMistake,
+    conversationTurn,
+    prepareCustomTopic,
+    evaluateConversation,
     renderMistakeExplanation,
     renderFeedback,
     renderUnconfiguredNotice,
