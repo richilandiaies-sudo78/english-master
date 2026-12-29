@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "into / out of",
-          "hacia dentro / hacia fuera",
-          "He walked into the room and ran out of the door."
+          "He walked into the room and ran out of the door.",
+          "hacia dentro / hacia fuera — Entró en la sala y salió corriendo."
         ],
         [
           "across / through",
-          "cruzando (superficie) / a través de (túnel/bosque)",
-          "Walk across the bridge. Drive through the tunnel."
+          "Walk across the bridge. Drive through the tunnel.",
+          "cruzando (superficie) / a través de (túnel o bosque)."
         ],
         [
           "over / under",
-          "por encima de / por debajo de",
-          "Jump over the fence. Sail under the bridge."
+          "Jump over the fence. Sail under the bridge.",
+          "por encima de / por debajo de."
         ],
         [
           "towards / past / round",
-          "hacia / pasando de largo / alrededor de",
-          "Run round the track. Walk past the bank."
+          "Run round the track. Walk past the bank.",
+          "hacia / pasando de largo / alrededor de."
         ]
       ]
     },
@@ -40,23 +40,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "get = recibir / comprar",
-          "get an email / get tickets",
-          "I got a message from Ana."
+          "I got a message from Ana.",
+          "get an email / get tickets — Recibí un mensaje de Ana."
         ],
         [
           "get = llegar / volverse",
-          "get home / get nervous / get better",
-          "I got home late and got tired."
+          "I got home late and got tired.",
+          "get home / get nervous / get better — Llegué tarde y me cansé."
         ],
         [
-          "Posesivos (sin sustantivo)",
-          "mine, yours, his, hers, ours, theirs",
-          "Is this your coat? — No, mine is blue."
+          "Posesivos (mine, yours, hers...)",
+          "Is this your coat? — No, mine is blue.",
+          "Sin sustantivo detrás: mine, yours, his, hers, ours, theirs."
         ],
         [
-          "Adverbios de modo (-ly)",
-          "slowly, carefully, well, fast, hard",
-          "She drives carefully and speaks English well."
+          "Adverbios de modo (-ly / irreg.)",
+          "She drives carefully and speaks English well.",
+          "slowly, carefully, well, fast, hard — Conduce con cuidado y habla bien."
         ]
       ]
     }

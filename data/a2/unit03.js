@@ -13,29 +13,29 @@ window.ENGLISH_UNITS.push({
       "summary": "Adjetivos cortos añaden -er / -est; adjetivos largos usan more / the most. Atención a los irregulares: good → better → the best.",
       "rows": [
         [
-          "Cortos (1 sílaba)",
-          "cheaper than / the cheapest",
-          "This hotel is cheaper than that one."
+          "Cortos (-er / the -est)",
+          "This hotel is cheaper than that one.",
+          "cheaper / the cheapest — Este hotel es más barato que aquel."
         ],
         [
-          "Terminados en -y",
-          "busier than / the busiest",
-          "London is busier than Oxford."
+          "Terminados en -y (-ier / -iest)",
+          "London is busier than Oxford.",
+          "busier / the busiest — Londres es más concurrido que Oxford."
         ],
         [
-          "Largos (2+ sílabas)",
-          "more comfortable / the most...",
-          "The train is more comfortable than the bus."
+          "Largos (more / the most)",
+          "The train is more comfortable than the bus.",
+          "El tren es más cómodo que el autobús."
         ],
         [
-          "Irregulares",
-          "good→better→best · bad→worse→worst",
-          "That was the best meal of the trip!"
+          "Irregulares (good / bad)",
+          "That was the best meal of the trip!",
+          "good→better→best · bad→worse→worst — ¡Fue la mejor comida del viaje!"
         ],
         [
-          "Igualdad (as...as)",
-          "not as expensive as",
-          "This phone isn't as expensive as yours."
+          "Igualdad (not as ... as)",
+          "This phone isn't as expensive as yours.",
+          "Este móvil no es tan caro como el tuyo."
         ]
       ]
     },

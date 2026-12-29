@@ -29,8 +29,8 @@ window.ENGLISH_UNITS.push({
         ],
         [
           "Contraste de 3 tiempos",
-          "It was raining (fondo). I reached the door (acción), but I had forgotten my key (anterior).",
-          "Llovía, llegué a la puerta, pero había olvidado la llave."
+          "It was raining. I reached the door, but I had forgotten my key.",
+          "Fondo (was raining) + acción (reached) + anterior (had forgotten)."
         ]
       ]
     },

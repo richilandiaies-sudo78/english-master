@@ -40,18 +40,18 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "turn on / turn off",
-          "encender / apagar",
-          "Turn off your computer before leaving."
+          "Turn off your computer before leaving.",
+          "encender / apagar — Apaga el ordenador antes de salir."
         ],
         [
           "log in / sign out",
-          "iniciar sesión / cerrar sesión",
-          "I can't log in to my account."
+          "I can't log in to my account.",
+          "iniciar sesión / cerrar sesión — No puedo iniciar sesión en mi cuenta."
         ],
         [
           "send back / refund",
-          "devolver / reembolso",
-          "I sent the parcel back and got a refund."
+          "I sent the parcel back and got a refund.",
+          "devolver / reembolso — Devolví el paquete y me reembolsaron."
         ]
       ]
     }

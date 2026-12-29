@@ -14,13 +14,13 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Separable (sustantivo)",
-          "Look up the word / Look the word up.",
-          "Busca la palabra (en el diccionario)."
+          "Look up the word. / Look the word up.",
+          "Busca la palabra en el diccionario."
         ],
         [
           "Separable (pronombre)",
-          "Look it up! (NUNCA 'Look up it')",
-          "¡Búscala!"
+          "Look it up!",
+          "¡Búscala! (Nunca 'Look up it')."
         ],
         [
           "Inseparable",
@@ -40,23 +40,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "figure out / find out",
-          "descifrar / descubrir (averiguar)",
-          "I finally figured out the problem."
+          "I finally figured out the problem.",
+          "descifrar / descubrir — Por fin di con el problema."
         ],
         [
           "turn down / put off",
-          "rechazar / posponer",
-          "They put off the meeting until Friday."
+          "They put off the meeting until Friday.",
+          "rechazar / posponer — Pospusieron la reunión hasta el viernes."
         ],
         [
           "carry on / give up",
-          "continuar / rendirse",
-          "Carry on practicing, don't give up!"
+          "Carry on practicing, don't give up!",
+          "continuar / rendirse — ¡Sigue practicando, no te rindas!"
         ],
         [
           "set off / pick up",
-          "ponerse en camino / recoger",
-          "We set off at 6 a.m."
+          "We set off at 6 a.m.",
+          "salir de viaje / recoger — Salimos a las 6 de la mañana."
         ]
       ]
     }

@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "a lot of",
-          "Contables e incontables (afirm.)",
-          "We eat a lot of vegetables / rice."
+          "We eat a lot of vegetables and rice.",
+          "Contables e incontables (afirm.) — Comemos muchas verduras y arroz."
         ],
         [
           "many / a few",
-          "Solo contables plurales",
-          "How many eggs? Just a few."
+          "How many eggs? Just a few.",
+          "Solo contables plurales — ¿Cuántos huevos? Solo unos pocos."
         ],
         [
           "much / a little",
-          "Solo incontables",
-          "Not much salt, just a little oil."
+          "Not much salt, just a little oil.",
+          "Solo incontables — No mucha sal, solo un poco de aceite."
         ],
         [
           "too much / too many",
-          "Demasiado (incont. / cont.)",
-          "Too much sugar / too many calories."
+          "Too much sugar and too many calories.",
+          "Demasiado (incont. / cont.) — Demasiado azúcar y demasiadas calorías."
         ]
       ]
     },

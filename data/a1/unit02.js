@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "my / your",
-          "mi / tu",
-          "My brother is tall."
+          "My brother is tall.",
+          "mi / tu — Mi hermano es alto."
         ],
         [
           "his / her / its",
-          "su (de él / de ella / de ello)",
-          "Her mother is a doctor."
+          "Her mother is a doctor.",
+          "su (de él / ella / ello) — Su madre es médica."
         ],
         [
           "our / their",
-          "nuestro / su (de ellos)",
-          "Their house is big."
+          "Their house is big.",
+          "nuestro / su (de ellos) — Su casa es grande."
         ],
         [
-          "Nombre + 's",
-          "posesión (de)",
-          "Maria's father = el padre de María."
+          "Nombre + 's (genitivo sajón)",
+          "Maria's father is friendly.",
+          "posesión (de) — El padre de María es simpático."
         ]
       ]
     },

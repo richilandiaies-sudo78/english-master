@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Present → Past",
-          "'I am busy.' → She said she was busy.",
-          "Dijo que estaba ocupada."
+          "She said she was busy.",
+          "'I am busy.' → Dijo que estaba ocupada."
         ],
         [
           "Past → Past Perfect",
-          "'I saw him.' → He told me he had seen him.",
-          "Me dijo que lo había visto."
+          "He told me he had seen him.",
+          "'I saw him.' → Me dijo que lo había visto."
         ],
         [
           "will → would / can → could",
-          "'I will help.' → She promised she would help.",
-          "Prometió que ayudaría."
+          "She promised she would help.",
+          "'I will help.' → Prometió que ayudaría."
         ],
         [
           "say vs. tell",
-          "He told me (NO 'He said me').",
-          "Me dijo que..."
+          "He told me the truth.",
+          "Me dijo la verdad (Nunca 'He said me')."
         ]
       ]
     },
@@ -40,18 +40,18 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Pregunta Sí/No",
-          "'Are you ready?' → She asked if I was ready.",
-          "Preguntó si estaba listo."
+          "She asked if I was ready.",
+          "'Are you ready?' → Preguntó si estaba listo."
         ],
         [
           "Pregunta Wh-",
-          "'Where do you live?' → He asked where I lived.",
-          "Preguntó dónde vivía."
+          "He asked where I lived.",
+          "'Where do you live?' → Preguntó dónde vivía."
         ],
         [
           "Órdenes / Peticiones",
-          "'Wait here!' → She told me to wait there.",
-          "Me dijo que esperara allí."
+          "She told me to wait there.",
+          "'Wait here!' → Me dijo que esperara allí."
         ]
       ]
     }

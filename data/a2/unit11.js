@@ -13,19 +13,19 @@ window.ENGLISH_UNITS.push({
       "summary": "Regla clave: usa 'some-' en afirmativas, 'any-' en negativas/preguntas, y 'no-' con verbo en AFIRMATIVA (nunca doble negación).",
       "rows": [
         [
-          "Personas",
-          "somebody / anybody / nobody",
-          "There is nobody at the door."
+          "Personas (some-/any-/no-)",
+          "There is nobody at the door.",
+          "somebody / anybody / nobody — No hay nadie en la puerta."
         ],
         [
-          "Cosas",
-          "something / anything / nothing",
-          "I didn't buy anything. = I bought nothing."
+          "Cosas (some-/any-/no-)",
+          "I didn't buy anything. / I bought nothing.",
+          "something / anything / nothing — No compré nada."
         ],
         [
-          "Lugares",
-          "somewhere / anywhere / nowhere",
-          "We couldn't find anywhere to park."
+          "Lugares (some-/any-/no-)",
+          "We couldn't find anywhere to park.",
+          "somewhere / anywhere / nowhere — No encontramos sitio para aparcar."
         ],
         [
           "Verbo en singular",
@@ -40,28 +40,28 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "make (crear/producir)",
-          "make a mistake, make plans, make noise, make lunch",
-          "Don't make a noise!"
+          "Don't make a noise!",
+          "make a mistake, make plans, make lunch — ¡No hagas ruido!"
         ],
         [
           "do (tareas/actividades)",
-          "do homework, do housework, do exercise, do a course",
-          "I do the washing-up."
+          "I do the washing-up.",
+          "do homework, do housework, do exercise — Yo friego los platos."
         ],
         [
           "borrow vs. lend",
-          "borrow = pedir prestado · lend = prestar",
-          "Can I borrow £10? / Can you lend me £10?"
+          "Can I borrow £10? / Can you lend me £10?",
+          "borrow = pedir prestado · lend = prestar a otro."
         ],
         [
           "win vs. earn",
-          "win = ganar premio/partido · earn = ganar sueldo",
-          "He earns a good salary."
+          "He earns a good salary.",
+          "win = ganar premio/partido · earn = ganar un sueldo."
         ],
         [
           "know vs. meet",
-          "know = conocer (ya) · meet = conocer por 1ª vez / quedar",
-          "I met her in 2022. I've known her for 4 years."
+          "I met her in 2022. I've known her for 4 years.",
+          "know = conocer (ya) · meet = conocer por 1ª vez / quedar."
         ]
       ]
     }

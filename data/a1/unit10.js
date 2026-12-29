@@ -23,9 +23,9 @@ window.ENGLISH_UNITS.push({
           "Visitamos Londres el año pasado."
         ],
         [
-          "Irregulares clave",
-          "went (ir) / had (tener) / saw (ver)",
-          "I went to Rome and had a great time."
+          "Irregulares (went / had / saw)",
+          "I went to Rome and had a great time.",
+          "Fui a Roma y lo pasé genial."
         ],
         [
           "Pregunta / Negativa",

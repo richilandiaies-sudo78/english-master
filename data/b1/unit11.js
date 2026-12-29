@@ -40,18 +40,18 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "-ion / -sion / -ation",
-          "decide→decision · confuse→confusion · invite→invitation · pronounce→pronunciation",
-          "It was a difficult decision."
+          "It was a difficult decision.",
+          "decide→decision · confuse→confusion · invite→invitation · pronounce→pronunciation."
         ],
         [
           "Irregulares clave",
-          "choose→choice · advise→advice · succeed→success · fly→flight · die→death",
-          "We have too much choice!"
+          "We have too much choice!",
+          "choose→choice · advise→advice · succeed→success · fly→flight · die→death."
         ],
         [
           "Similitudes",
-          "similar to · different from · the same ... as · look like · both",
-          "My accent is similar to yours."
+          "My accent is similar to yours.",
+          "similar to · different from · the same ... as · look like · both."
         ]
       ]
     }

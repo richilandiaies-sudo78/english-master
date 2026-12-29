@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "I have a headache",
-          "Tengo dolor de cabeza",
-          "I have a bad headache."
+          "I have a bad headache.",
+          "Tengo un fuerte dolor de cabeza."
         ],
         [
           "I have a fever / cold",
-          "Tengo fiebre / un resfriado",
-          "She has a high fever."
+          "She has a high fever.",
+          "Ella tiene fiebre alta."
         ],
         [
           "My ... hurts",
-          "Me duele...",
-          "My back hurts. / My leg hurts."
+          "My back hurts. / My leg hurts.",
+          "Me duele la espalda. / Me duele la pierna."
         ],
         [
           "I feel sick / tired",
-          "Me siento mal / cansado",
-          "I don't feel well today."
+          "I don't feel well today.",
+          "No me siento bien hoy."
         ]
       ]
     },

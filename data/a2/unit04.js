@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "have to / has to",
-          "Tener que (obligación)",
-          "I have to wear a uniform."
+          "I have to wear a uniform.",
+          "Tener que (obligación) — Tengo que llevar uniforme."
         ],
         [
           "don't / doesn't have to",
-          "No es necesario (opcional)",
-          "You don't have to work on Sundays."
+          "You don't have to work on Sundays.",
+          "No es necesario (opcional) — No tienes que trabajar los domingos."
         ],
         [
           "must",
-          "Deber (norma fuerte)",
-          "All visitors must sign in."
+          "All visitors must sign in.",
+          "Deber (norma fuerte) — Todos los visitantes deben registrarse."
         ],
         [
           "mustn't",
-          "Está prohibido",
-          "You mustn't use your phone in the exam."
+          "You mustn't use your phone in the exam.",
+          "Está prohibido — No puedes usar el móvil en el examen."
         ]
       ]
     },

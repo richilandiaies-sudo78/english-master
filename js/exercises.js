@@ -48,11 +48,11 @@ window.ExerciseEngine = (function () {
         <div style="overflow-x:auto;">
           <table class="grammar-table">
             <thead>
-              <tr><th>Estructura</th><th>Uso / Ejemplo</th><th>Traducción / Nota</th><th>Audio</th></tr>
+              <tr><th>Estructura</th><th>Ejemplo en inglés</th><th>Traducción / Nota</th><th>Audio</th></tr>
             </thead>
             <tbody>
               ${g.rows.map(r => {
-                const speakText = r[2] && /[a-zA-Z]/.test(r[1]) && !/[áéíóúñ¿¡]/.test(r[1]) ? r[1] : r[0];
+                const speakText = (r[3] || r[1] || '').replace(/[→—–]/g, '. ').replace(/\s*\/\s*/g, ', ');
                 return `
                   <tr>
                     <td><strong>${esc(r[0])}</strong></td>

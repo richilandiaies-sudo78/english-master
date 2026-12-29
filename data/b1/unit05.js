@@ -14,18 +14,18 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "must be (seguro que es)",
-          "She's yawning—she must be exhausted.",
+          "She's yawning; she must be exhausted.",
           "Está bostezando; seguro que está agotada."
         ],
         [
-          "might / may / could be (puede que)",
+          "might / may / could be",
           "He isn't answering; he might be in a meeting.",
           "No contesta; puede que esté en una reunión."
         ],
         [
           "can't be (imposible que sea)",
-          "That can't be true! (NO 'mustn't be')",
-          "¡Eso no puede ser verdad!"
+          "That can't be true!",
+          "¡Eso no puede ser verdad! (Nunca 'mustn't be')."
         ]
       ]
     },

@@ -55,8 +55,8 @@ window.ENGLISH_UNITS.push({
         ],
         [
           "been vs. gone",
-          "She's been to Rome (fue y volvió).",
-          "She's gone to Rome (sigue allí)."
+          "She's been to Rome. / She's gone to Rome.",
+          "been = fue y volvió · gone = sigue allí todavía."
         ]
       ]
     }

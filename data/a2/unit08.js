@@ -35,18 +35,18 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "be delayed / cancelled",
-          "estar retrasado / cancelado",
-          "Flight 402 is delayed by 40 minutes."
+          "Flight 402 is delayed by 40 minutes.",
+          "estar retrasado / cancelado — El vuelo 402 lleva 40 min de retraso."
         ],
         [
           "miss a train / catch a train",
-          "perder / coger un tren",
-          "Hurry up or we'll miss the train!"
+          "Hurry up or we'll miss the train!",
+          "perder / coger un tren — ¡Date prisa o perderemos el tren!"
         ],
         [
           "platform / departure",
-          "andén / salida",
-          "The train leaves from platform 5."
+          "The train leaves from platform 5.",
+          "andén / salida — El tren sale del andén 5."
         ]
       ]
     }

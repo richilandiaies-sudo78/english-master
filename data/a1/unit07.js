@@ -40,23 +40,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "in",
-          "dentro de",
-          "The keys are in the drawer."
+          "The keys are in the drawer.",
+          "dentro de — Las llaves están dentro del cajón."
         ],
         [
           "on",
-          "encima de (tocando)",
-          "The book is on the table."
+          "The book is on the table.",
+          "encima de (tocando) — El libro está sobre la mesa."
         ],
         [
           "under",
-          "debajo de",
-          "The cat is under the bed."
+          "The cat is under the bed.",
+          "debajo de — El gato está debajo de la cama."
         ],
         [
           "behind / in front of",
-          "detrás de / delante de",
-          "The lamp is behind the sofa."
+          "The lamp is behind the sofa.",
+          "detrás de / delante de — La lámpara está detrás del sofá."
         ]
       ]
     }

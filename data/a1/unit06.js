@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Go straight on",
-          "Sigue todo recto",
-          "Go straight on for two blocks."
+          "Go straight on for two blocks.",
+          "Sigue todo recto durante dos manzanas."
         ],
         [
           "Turn left / right",
-          "Gira a la izquierda / derecha",
-          "Turn left at the traffic lights."
+          "Turn left at the traffic lights.",
+          "Gira a la izquierda en el semáforo."
         ],
         [
           "Take the bus / metro",
-          "Toma el autobús / metro",
-          "Take bus number 12."
+          "Take bus number 12.",
+          "Toma el autobús número 12."
         ],
         [
-          "Don't + verbo",
-          "Imperativo negativo",
-          "Don't turn right here."
+          "Don't + verbo (negativa)",
+          "Don't turn right here.",
+          "No gires a la derecha aquí."
         ]
       ]
     },
@@ -40,23 +40,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "next to",
-          "al lado de",
-          "The bank is next to the pharmacy."
+          "The bank is next to the pharmacy.",
+          "al lado de — El banco está al lado de la farmacia."
         ],
         [
           "opposite / across from",
-          "enfrente de",
-          "The park is opposite the museum."
+          "The park is opposite the museum.",
+          "enfrente de — El parque está enfrente del museo."
         ],
         [
           "between ... and ...",
-          "entre ... y ...",
-          "The café is between the hotel and the shop."
+          "The café is between the hotel and the shop.",
+          "entre ... y ... — La cafetería está entre el hotel y la tienda."
         ],
         [
           "on the corner",
-          "en la esquina",
-          "There is a bakery on the corner."
+          "There is a bakery on the corner.",
+          "en la esquina — Hay una panadería en la esquina."
         ]
       ]
     }

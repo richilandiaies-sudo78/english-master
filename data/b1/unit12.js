@@ -41,22 +41,26 @@ window.ENGLISH_UNITS.push({
         [
           "-ed = /ɪd/ SOLO tras t / d",
           "wanted, needed, decided, started",
-          "booked (/t/) y arrived (/d/) NO suenan /ɪd/."
+          "booked (/t/) y arrived (/d/) NO añaden sílaba extra.",
+          "wanted, needed, decided, started"
         ],
         [
           "Silent 'e' cambia la vocal",
-          "hat /hæt/ → hate /heɪt/ · plan → plane · bit → bite",
-          "La 'e' final muda alarga la vocal anterior."
+          "hat → hate · plan → plane · bit → bite",
+          "La 'e' final muda alarga la vocal anterior.",
+          "hat, hate. plan, plane. bit, bite."
         ],
         [
           "Homófonos clave",
           "wear = where · wait = weight · sea = see · won = one",
-          "Suenan exactamente igual; el contexto manda."
+          "Suenan exactamente igual; el contexto manda.",
+          "wear, where. wait, weight. sea, see. won, one."
         ],
         [
           "'y' vs 'j'",
-          "yet /j/ vs jet /dʒ/ · yes vs Jess",
-          "No confundas la 'y' suave con la 'j' fuerte."
+          "yet vs. jet · yes vs. Jess",
+          "No confundas la 'y' suave /j/ con la 'j' fuerte /dʒ/.",
+          "yet, jet. yes, Jess."
         ]
       ]
     }

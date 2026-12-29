@@ -638,6 +638,11 @@ window.App = (function () {
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:18px;" id="pwaSettingsCard">
+          <h2 style="margin-bottom:8px;">📲 Instalar App en el Móvil (PWA)</h2>
+          <div id="pwaSettingsBody"></div>
+        </div>
+
         <div class="card" style="margin-bottom:18px;" id="cloudSettingsCard">
           <h2 style="margin-bottom:8px;">☁️ Sincronización en la Nube (Firebase Firestore)</h2>
           <div id="cloudSettingsBody"></div>
@@ -708,7 +713,8 @@ window.App = (function () {
         const res = await CloudSync.syncProfileOnEnter(prof.id, handleRemoteUpdate);
         if (res.action === 'in_sync' || res.action === 'both_empty') showToast('☁️ Ya está sincronizado');
         else if (res.action === 'pushed' || res.action === 'uploaded_initial') showToast('⬆️ Progreso subido a la nube');
-        drawCloudSettings();
+        if (window.PWAManager) PWAManager.renderSettingsCard(document.getElementById('pwaSettingsBody'));
+    drawCloudSettings();
       };
       document.getElementById('btnCloudPush').onclick = async () => {
         if (!prof) return;

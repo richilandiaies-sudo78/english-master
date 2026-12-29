@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Verbo + -ing",
-          "enjoy, avoid, suggest, finish, mind, keep",
-          "I don't mind waiting. / Avoid eating late."
+          "I don't mind waiting. / Avoid eating late.",
+          "enjoy, avoid, suggest, finish, mind, keep."
         ],
         [
           "Preposición + -ing",
-          "interested in, good at, before, without",
-          "Thanks for helping me!"
+          "Thanks for helping me!",
+          "interested in, good at, before, without — ¡Gracias por ayudarme!"
         ],
         [
           "Verbo + to + base",
-          "decide, promise, refuse, hope, manage, afford",
-          "We managed to catch the last train."
+          "We managed to catch the last train.",
+          "decide, promise, refuse, hope, manage, afford."
         ],
         [
           "Adjetivo + to + base",
-          "easy to, difficult to, happy to",
-          "It's easy to understand with practice."
+          "It's easy to understand with practice.",
+          "easy to, difficult to, happy to — Es fácil de entender con práctica."
         ]
       ]
     },

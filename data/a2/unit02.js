@@ -14,23 +14,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "be going to + verbo",
-          "Intención o plan decidido",
-          "I'm going to study medicine."
+          "I'm going to study medicine.",
+          "Intención o plan decidido — Voy a estudiar medicina."
         ],
         [
           "Present Continuous",
-          "Cita cerrada con fecha/hora",
-          "We're meeting Laura at 7 p.m."
+          "We're meeting Laura at 7 p.m.",
+          "Cita cerrada con fecha/hora — Quedamos con Laura a las 7 p. m."
         ],
         [
           "will ('ll) / won't",
-          "Decisión al instante o promesa",
-          "I'll help you with those bags!"
+          "I'll help you with those bags!",
+          "Decisión al instante o promesa — ¡Te ayudaré con esas bolsas!"
         ],
         [
           "Predicción con 'will'",
-          "Opinión sobre el futuro",
-          "I think it will be a great party."
+          "I think it will be a great party.",
+          "Opinión sobre el futuro — Creo que será una gran fiesta."
         ]
       ]
     },
@@ -40,23 +40,23 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "Shall we + verbo?",
-          "¿Y si...?",
-          "Shall we meet at the station?"
+          "Shall we meet at the station?",
+          "¿Y si quedamos en la estación?"
         ],
         [
           "Let's + verbo",
-          "Vamos a...",
-          "Let's go to the cinema tonight."
+          "Let's go to the cinema tonight.",
+          "Vamos al cine esta noche."
         ],
         [
           "How about + -ing?",
-          "¿Qué tal si...?",
-          "How about having dinner at 8?"
+          "How about having dinner at 8?",
+          "¿Qué tal si cenamos a las 8?"
         ],
         [
           "I'd love to / I'm afraid I can't",
-          "Aceptar / Rechazar educadamente",
-          "I'm afraid I can't, I'm working."
+          "I'm afraid I can't, I'm working.",
+          "Aceptar / Rechazar — Me temo que no puedo, estoy trabajando."
         ]
       ]
     }

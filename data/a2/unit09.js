@@ -45,8 +45,8 @@ window.ENGLISH_UNITS.push({
         ],
         [
           "keep fit / get in shape",
-          "mantenerse en forma",
-          "I cycle to work to keep fit."
+          "I cycle to work to keep fit.",
+          "mantenerse en forma — Voy al trabajo en bici para mantenerme en forma."
         ]
       ]
     }

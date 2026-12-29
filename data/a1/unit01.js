@@ -14,33 +14,33 @@ window.ENGLISH_UNITS.push({
       "rows": [
         [
           "I am / I'm",
-          "Yo soy / estoy",
-          "I'm Ana. I'm from Spain."
+          "I'm Ana. I'm from Spain.",
+          "Yo soy / estoy — Soy Ana. Soy de España."
         ],
         [
           "You are / You're",
-          "Tú eres / estás",
-          "You're a great student."
+          "You're a great student.",
+          "Tú eres / estás — Eres un gran estudiante."
         ],
         [
           "He / She / It is ('s)",
-          "Él / Ella / Eso es",
-          "She's from Mexico."
+          "She's from Mexico.",
+          "Él / Ella / Eso es — Ella es de México."
         ],
         [
           "We / They are ('re)",
-          "Nosotros / Ellos son",
-          "We're happy to be here."
+          "We're happy to be here.",
+          "Nosotros / Ellos son — Estamos contentos de estar aquí."
         ],
         [
           "Negativa (am not / isn't / aren't)",
-          "No soy / no es",
-          "I'm not British. He isn't here."
+          "I'm not British. He isn't here.",
+          "No soy británico. Él no está aquí."
         ],
         [
           "Pregunta (Am / Is / Are + sujeto)",
-          "¿Eres...? / ¿Es...?",
-          "Are you from Madrid?"
+          "Are you from Madrid?",
+          "¿Eres de Madrid?"
         ]
       ]
     },
