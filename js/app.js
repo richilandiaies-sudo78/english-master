@@ -9,13 +9,13 @@ window.App = (function () {
   let pinKeyListener = null;
 
   const ACTIVITIES = [
-    { key: 'grammar', icon: '📘', title: 'Píldora de Gramática', desc: 'Reglas claras con tablas y audio' },
-    { key: 'flashcards', icon: '🧠', title: 'Flashcards SRS (3D)', desc: 'Repetición espaciada inteligente' },
+    { key: 'grammar', icon: '📘', title: 'Gramática y Teoría', desc: 'Reglas, fórmulas, errores típicos y mini-test' },
     { key: 'quiz', icon: '📝', title: 'Test Inteligente', desc: 'Preguntas clave con explicación' },
     { key: 'sentences', icon: '🧩', title: 'Constructor de Frases', desc: 'Ordena bloques para formar oraciones' },
+    { key: 'errors', icon: '🕵️', title: 'Caza el Error', desc: 'Corrige fallos típicos del español' },
+    { key: 'flashcards', icon: '🧠', title: 'Flashcards SRS (3D)', desc: 'Repetición espaciada inteligente' },
     { key: 'listening', icon: '🎧', title: 'Oído y Dictado', desc: 'Escucha a velocidad normal o lenta' },
     { key: 'roleplay', icon: '🎭', title: 'Simulador Roleplay', desc: 'Conversación real guiada con audio' },
-    { key: 'errors', icon: '🕵️', title: 'Caza el Error', desc: 'Corrige fallos típicos del español' },
     { key: 'matching', icon: '⚡', title: 'Contrarreloj Parejas', desc: 'Une inglés y español contra el reloj' },
     { key: 'hangman', icon: '🎮', title: 'Ahorcado Temático', desc: 'Adivina vocabulario con pista' },
     { key: 'speaking', icon: '🎙️', title: 'Pronunciación', desc: 'Escucha y repite con micrófono' }
@@ -139,6 +139,27 @@ window.App = (function () {
     else setTab('home');
   }
 
+  function openGrammarManual(level = 'ALL', subTab = 'topics') {
+    ExerciseEngine.cleanup();
+    if (window.ExamCenter) ExamCenter.cleanup();
+    if (window.ReadingLibrary) ReadingLibrary.cleanup();
+    currentTab = 'home';
+    currentUnitId = null;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+    const main = document.getElementById('appMain');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.GrammarGuide) GrammarGuide.renderLevelManual(main, level, subTab);
+  }
+
+  function openGrammarLesson(unitId) {
+    const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
+    if (!unit) return;
+    currentTab = 'unit';
+    currentUnitId = unitId;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+    startActivity(unitId, 'grammar');
+  }
+
   function startActivity(unitId, key) {
     ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup();
     const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
@@ -148,7 +169,7 @@ window.App = (function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const map = {
-      grammar: ExerciseEngine.renderGrammar,
+      grammar: (window.GrammarGuide ? GrammarGuide.renderUnitLesson : ExerciseEngine.renderGrammar),
       flashcards: ExerciseEngine.renderFlashcards,
       quiz: ExerciseEngine.renderQuiz,
       sentences: ExerciseEngine.renderSentences,
@@ -226,12 +247,19 @@ window.App = (function () {
           ${nextUnit
             ? `<button class="btn btn-white" onclick="App.openUnit('${nextUnit.id}')">▶ Continuar ${cefrMeta.code} · Unidad ${nextUnit.number}</button>`
             : `<button class="btn btn-white" onclick="App.selectLevel('A1')">🌱 Practicar Nivel A1</button>`}
+          ${units.length > 0 ? `<button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.openGrammarManual('${cefrMeta.code}', 'topics')">📘 Guía gramatical ${cefrMeta.code}</button>` : ''}
           <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="App.setTab('exams')">🎓 Simulacros Cambridge / EOI</button>
         </div>
       </div>
 
       ${units.length > 0 ? `
-        <h2 style="margin-bottom:16px;font-size:1.25rem;">Mapa de Situaciones Reales · Nivel ${cefrMeta.code} (${units.length} Unidades)</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <h2 style="font-size:1.25rem;">Mapa de Situaciones Reales · Nivel ${cefrMeta.code} (${units.length} Unidades) · Gramática y Práctica</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="App.openGrammarManual('${cefrMeta.code}', 'topics')">📘 Ver temario ${cefrMeta.code}</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.openGrammarManual('${cefrMeta.code}', 'verbs')">⚡ Verbos irregulares</button>
+          </div>
+        </div>
         <div class="grid-units">
           ${units.map(u => {
             const pct = StorageManager.getUnitProgress(u.id);
@@ -283,6 +311,10 @@ window.App = (function () {
     const unit = StorageManager.getAllUnits().find(u => u.id === currentUnitId);
     if (!unit) return setTab('home');
     const pct = StorageManager.getUnitProgress(unit.id);
+    const grammarDone = StorageManager.isCompleted(unit.id, 'grammar');
+    const manual = (window.GRAMMAR_MANUAL && window.GRAMMAR_MANUAL[unit.id]) || null;
+    const practiceActivities = ACTIVITIES.filter(a => a.key !== 'grammar');
+    const officialList = OFFICIAL_ACTIVITIES.filter(a => unit[a.key]);
 
     main.innerHTML = `
       <div style="margin-bottom:16px;">
@@ -304,26 +336,33 @@ window.App = (function () {
         <div class="progress-bar" style="margin-top:14px;"><div class="progress-fill" style="width:${pct}%;background:${unit.color};"></div></div>
       </div>
 
-      ${(unit.reading || unit.cloze || unit.listeningExam || unit.writing || unit.speakingExam) ? `
-        <div class="activity-section-label">🎓 Preparación Oficial Cambridge & EOI (${OFFICIAL_ACTIVITIES.filter(a => unit[a.key]).length} Pruebas)</div>
-        <div class="activity-grid" style="margin-top:10px;">
-          ${OFFICIAL_ACTIVITIES.filter(a => unit[a.key]).map(a => {
-            const done = StorageManager.isCompleted(unit.id, a.key);
-            return `
-              <div class="activity-card ${done ? 'done' : ''}" style="border-top:3px solid ${unit.color};" onclick="App.startActivity('${unit.id}','${a.key}')">
-                ${done ? '<span class="activity-done-badge">✓ Hecho</span>' : ''}
-                <div class="activity-icon">${a.icon}</div>
-                <div class="activity-title">${a.title}</div>
-                <div class="activity-desc">${a.desc}</div>
-              </div>
-            `;
-          }).join('')}
+      <div class="activity-section-label">Paso 1 · 📘 Gramática y Teoría (Empieza aquí)</div>
+      <div class="card grammar-step-card ${grammarDone ? 'done' : ''}" style="border-left:5px solid ${grammarDone ? 'var(--success)' : unit.color};margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+              <strong style="font-size:1.1rem;">Lección gramatical de la Unidad ${unit.number}</strong>
+              ${grammarDone ? '<span class="activity-done-badge" style="position:static;">✓ Dominada</span>' : ''}
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-muted);margin-bottom:10px;">
+              ${manual ? esc(manual.overview) : 'Reglas claras con tablas, audio y ejemplos.'}
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${unit.grammar.map(g => `<span class="pill" style="font-size:0.76rem;padding:3px 9px;">📘 ${esc(g.title)}</span>`).join('')}
+              ${manual ? `<span class="pill" style="font-size:0.76rem;padding:3px 9px;">Ojo desde el español</span>` : ''}
+              ${manual && manual.quickCheck ? `<span class="pill" style="font-size:0.76rem;padding:3px 9px;">Mini-check rápido</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:210px;">
+            <button class="btn btn-primary" onclick="App.startActivity('${unit.id}','grammar')">📖 Estudiar teoría + mini-check</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.openGrammarManual('${esc(unit.cefr)}', 'verbs')">⚡ Tabla de verbos irregulares</button>
+          </div>
         </div>
-        <div class="activity-section-label">🎮 Práctica Interactiva y Juegos (10 Modos)</div>
-      ` : ''}
+      </div>
 
+      <div class="activity-section-label">Paso 2 · 🎮 Práctica Guiada y Juegos (${practiceActivities.length} Modos)</div>
       <div class="activity-grid" style="margin-top:10px;">
-        ${ACTIVITIES.map(a => {
+        ${practiceActivities.map(a => {
           const done = StorageManager.isCompleted(unit.id, a.key);
           return `
             <div class="activity-card ${done ? 'done' : ''}" onclick="App.startActivity('${unit.id}','${a.key}')">
@@ -335,6 +374,23 @@ window.App = (function () {
           `;
         }).join('')}
       </div>
+
+      ${officialList.length > 0 ? `
+        <div class="activity-section-label">Paso 3 · 🎓 Práctica de Examen Oficial Cambridge & EOI (${officialList.length} Pruebas)</div>
+        <div class="activity-grid" style="margin-top:10px;">
+          ${officialList.map(a => {
+            const done = StorageManager.isCompleted(unit.id, a.key);
+            return `
+              <div class="activity-card ${done ? 'done' : ''}" style="border-top:3px solid ${unit.color};" onclick="App.startActivity('${unit.id}','${a.key}')">
+                ${done ? '<span class="activity-done-badge">✓ Hecho</span>' : ''}
+                <div class="activity-icon">${a.icon}</div>
+                <div class="activity-title">${a.title}</div>
+                <div class="activity-desc">${a.desc}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
     `;
   }
 
@@ -452,8 +508,9 @@ window.App = (function () {
                 <div style="color:var(--success);font-weight:800;margin:4px 0;">✓ Respuesta correcta: ${esc(m.correct)}</div>
                 <div style="font-size:0.86rem;color:var(--text-muted);">${esc(m.explanation || '')}</div>
               </div>
-              <div style="display:flex;gap:8px;align-items:center;">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button class="icon-btn" title="Escuchar" onclick="AudioEngine.speak('${esc(m.correct).replace(/'/g, "\\'")}')">🔊</button>
+                ${StorageManager.getAllUnits().some(u => u.id === m.unitId) ? `<button class="btn btn-secondary btn-sm" onclick="App.openGrammarLesson('${esc(m.unitId)}')">📘 Repasar regla</button>` : ''}
                 <button class="btn btn-success btn-sm" onclick="App.clearMistake('${esc(m.id)}')">✓ Ya lo domino</button>
               </div>
             </div>
@@ -1072,7 +1129,7 @@ window.App = (function () {
     }
   }
 
-  return { init, selectLevel, setTab, openUnit, openUnitCurrent, startActivity, clearMistake, logoutProfile };
+  return { init, selectLevel, setTab, openUnit, openUnitCurrent, openGrammarManual, openGrammarLesson, startActivity, clearMistake, logoutProfile };
 })();
 
 document.addEventListener('DOMContentLoaded', () => App.init());

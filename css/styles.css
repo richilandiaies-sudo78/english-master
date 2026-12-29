@@ -1142,3 +1142,75 @@ input:focus, select:focus { border-color: var(--primary); }
 [data-theme="dark"] .cloud-status-box.synced { color: #6ee7b7; }
 [data-theme="dark"] .cloud-status-box.offline { color: #fcd34d; }
 [data-theme="dark"] .cloud-status-box.error { color: #fca5a5; }
+
+
+/* =========================================================
+   Integrated Grammar -> Practice Cards, Formulas & Contrast
+   ========================================================= */
+.grammar-step-card.done {
+  border-color: var(--success);
+}
+.grammar-list {
+  margin: 0 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+.grammar-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.formula-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.formula-box.aff { border-left: 4px solid var(--success); }
+.formula-box.neg { border-left: 4px solid var(--danger); }
+.formula-box.q { border-left: 4px solid var(--primary); }
+.formula-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.contrast-es-box {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.error-pair-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.err-wrong {
+  color: var(--danger);
+  font-weight: 700;
+  text-decoration: line-through;
+  text-decoration-color: rgba(239, 68, 68, 0.55);
+  margin-bottom: 3px;
+}
+.err-right {
+  color: var(--success);
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.err-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.grammar-index-card {
+  padding: 16px 20px;
+}
