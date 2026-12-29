@@ -4,11 +4,13 @@
    - Offline cache fallback so the app works without signal
    - Never intercepts Firebase / cross-origin API calls
    ========================================================= */
-const CACHE_NAME = 'english-master-pwa-v4';
+const CACHE_NAME = 'english-master-pwa-v5';
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./js/ai-config.js",
+  "./js/ai-writing.js",
   "./js/app.js",
   "./js/audio.js",
   "./js/cloud-sync.js",

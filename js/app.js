@@ -648,6 +648,11 @@ window.App = (function () {
           <div id="cloudSettingsBody"></div>
         </div>
 
+        <div class="card" style="margin-bottom:18px;" id="aiSettingsCard">
+          <h2 style="margin-bottom:8px;">🤖 Corrector IA de Writings (Cloudflare Worker)</h2>
+          <div id="aiSettingsBody"></div>
+        </div>
+
         <div class="card" style="margin-bottom:18px;">
           <h2 style="margin-bottom:10px;">👤 Perfil Activo: ${esc((StorageManager.getActiveProfile() || { name: '' }).name)}</h2>
           <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">Tu progreso, XP, racha, SRS y exámenes se guardan de forma independiente para tu perfil.</p>
@@ -714,6 +719,7 @@ window.App = (function () {
         if (res.action === 'in_sync' || res.action === 'both_empty') showToast('☁️ Ya está sincronizado');
         else if (res.action === 'pushed' || res.action === 'uploaded_initial') showToast('⬆️ Progreso subido a la nube');
         if (window.PWAManager) PWAManager.renderSettingsCard(document.getElementById('pwaSettingsBody'));
+        if (window.AIWritingEvaluator) AIWritingEvaluator.renderSettingsCard(document.getElementById('aiSettingsBody'));
     drawCloudSettings();
       };
       document.getElementById('btnCloudPush').onclick = async () => {

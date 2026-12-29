@@ -334,9 +334,14 @@ window.ExamCenter = (function () {
             section: sec.title,
             prompt: sec.prompt,
             user: draft ? `${draft} (${wc} palabras)` : '(No redactado)',
+            rawDraft: draft,
+            isWriting: true,
+            checklist: sec.checklist || [],
+            minWords: sec.minWords || 40,
+            maxWords: sec.maxWords || 260,
             correct: sec.modelAnswer,
             ok,
-            explanation: ok ? '¡Cumpliste el mínimo de palabras! Compara tu redacción con el modelo oficial.' : `Tu texto tiene ${wc} palabras (mínimo recomendado: ${sec.minWords}).`
+            explanation: ok ? '¡Cumpliste el mínimo de palabras! Compara tu redacción con el modelo oficial o corrígela con IA.' : `Tu texto tiene ${wc} palabras (mínimo recomendado: ${sec.minWords}).`
           });
         }
       });
@@ -373,6 +378,12 @@ window.ExamCenter = (function () {
                     <div style="font-size:0.88rem;color:var(--success);font-weight:700;white-space:pre-line;margin-top:4px;">✓ Respuesta / Modelo: ${esc(it.correct)}</div>
                   ` : ''}
                   <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">${esc(it.explanation)}</div>
+                  ${it.isWriting && it.rawDraft && it.rawDraft.trim().split(/\s+/).length >= 15 ? `
+                    <div style="margin-top:10px;">
+                      <button class="btn btn-primary btn-sm" data-ex-ai="${idx}">🤖 Evaluar mi redacción con IA (Rúbrica ${esc(exam.cefr || 'B1')})</button>
+                      <div id="exAiBox_${idx}" style="margin-top:10px;"></div>
+                    </div>
+                  ` : ''}
                 </div>
               `).join('')}
             </div>
@@ -381,6 +392,37 @@ window.ExamCenter = (function () {
       `;
 
       document.getElementById('exRepeat').onclick = () => runExam(container, exam, timed);
+      container.querySelectorAll('[data-ex-ai]').forEach(btn => {
+        btn.onclick = async () => {
+          const idx = Number(btn.dataset.exAi);
+          const it = reviewItems[idx];
+          const box = document.getElementById(`exAiBox_${idx}`);
+          if (!window.AIWritingEvaluator || !AIWritingEvaluator.isConfigured()) {
+            if (window.AIWritingEvaluator) AIWritingEvaluator.renderUnconfiguredNotice(box);
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = '⏳ Evaluando con IA...';
+          try {
+            const res = await AIWritingEvaluator.evaluateWriting({
+              text: it.rawDraft,
+              level: exam.cefr || 'B1',
+              examStyle: exam.badge || `Simulacro ${exam.cefr || 'B1'}`,
+              prompt: it.prompt,
+              checklist: it.checklist,
+              minWords: it.minWords,
+              maxWords: it.maxWords
+            });
+            AIWritingEvaluator.renderFeedback(box, res, exam.cefr || 'B1');
+            btn.textContent = '🔄 Volver a evaluar con IA';
+            btn.disabled = false;
+          } catch (err) {
+            box.innerHTML = `<div class="ai-eval-card" style="border-color:var(--danger);"><strong style="color:var(--danger);">❌ Error:</strong> ${esc(err.message)}</div>`;
+            btn.textContent = '🤖 Reintentar evaluación IA';
+            btn.disabled = false;
+          }
+        };
+      });
     }
 
     function drawSection() {

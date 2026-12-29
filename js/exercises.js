@@ -1504,6 +1504,10 @@ window.ExerciseEngine = (function () {
     let draft = '';
     let checks = wr.checklist.map(() => false);
     let showModel = false;
+    let aiResult = null;
+    let aiLoading = false;
+    let aiError = '';
+    let aiUnconfigured = false;
 
     function countWords(t) {
       const m = t.trim().match(/\S+/g);
@@ -1545,9 +1549,16 @@ window.ExerciseEngine = (function () {
                 📝 Palabras: <strong id="wrCount">${wc}</strong> (objetivo: ${wr.minWords}–${wr.maxWords})
               </span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="wrAiBtn" ${wc < 15 || aiLoading ? 'disabled' : ''}>
+                  ${aiLoading ? '⏳ Corrigiendo con IA...' : '🤖 Corregir con IA'}
+                </button>
                 <button class="btn btn-secondary btn-sm" id="wrModelBtn">${showModel ? '🙈 Ocultar modelo' : '👁️ Ver respuesta modelo'}</button>
                 <button class="btn btn-success btn-sm" id="wrComplete" ${wc < wr.minWords ? 'disabled' : ''}>✅ Completar Writing (+35 XP)</button>
               </div>
+            </div>
+
+            <div id="wrAiFeedback" style="margin-top:14px;">
+              ${aiError ? `<div class="ai-eval-card" style="border-color:var(--danger);"><strong style="color:var(--danger);">❌ Error al corregir con IA</strong><div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">${esc(aiError)}</div></div>` : ''}
             </div>
 
             ${showModel ? `
@@ -1570,10 +1581,51 @@ window.ExerciseEngine = (function () {
         const c = countWords(draft);
         document.getElementById('wrCount').textContent = c;
         document.getElementById('wrComplete').disabled = c < wr.minWords;
+        const aiBtn = document.getElementById('wrAiBtn');
+        if (aiBtn) aiBtn.disabled = c < 15 || aiLoading;
       };
       container.querySelectorAll('[data-chk]').forEach(cb => {
         cb.onchange = () => { checks[Number(cb.dataset.chk)] = cb.checked; };
       });
+      const aiFbBox = document.getElementById('wrAiFeedback');
+      if (aiResult && window.AIWritingEvaluator) {
+        AIWritingEvaluator.renderFeedback(aiFbBox, aiResult, unit.cefr);
+      } else if (aiUnconfigured && window.AIWritingEvaluator) {
+        AIWritingEvaluator.renderUnconfiguredNotice(aiFbBox);
+      }
+      const aiBtn = document.getElementById('wrAiBtn');
+      if (aiBtn) {
+        aiBtn.onclick = async () => {
+          if (!window.AIWritingEvaluator || !AIWritingEvaluator.isConfigured()) {
+            aiUnconfigured = true;
+            aiError = '';
+            aiResult = null;
+            draw();
+            return;
+          }
+          aiUnconfigured = false;
+          aiError = '';
+          aiLoading = true;
+          draw();
+          try {
+            aiResult = await AIWritingEvaluator.evaluateWriting({
+              text: draft,
+              level: unit.cefr || 'B1',
+              examStyle: wr.examStyle || `Nivel ${unit.cefr || 'B1'}`,
+              prompt: wr.prompt || '',
+              checklist: wr.checklist || [],
+              minWords: wr.minWords || 40,
+              maxWords: wr.maxWords || 260
+            });
+            StorageManager.addXP(15, 'Corrección IA de Writing');
+          } catch (err) {
+            aiError = err.message === 'UNCONFIGURED' ? 'Configura tu Cloudflare Worker en Ajustes.' : err.message;
+          } finally {
+            aiLoading = false;
+            draw();
+          }
+        };
+      }
       document.getElementById('wrModelBtn').onclick = () => { showModel = !showModel; draw(); };
       if (showModel) {
         document.getElementById('wrSpeakModel').onclick = () => AudioEngine.speak(wr.modelAnswer, 0.94);
