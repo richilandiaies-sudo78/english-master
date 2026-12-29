@@ -1549,7 +1549,7 @@ window.ExerciseEngine = (function () {
                 📝 Palabras: <strong id="wrCount">${wc}</strong> (objetivo: ${wr.minWords}–${wr.maxWords})
               </span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" id="wrAiBtn" ${wc < 15 || aiLoading ? 'disabled' : ''}>
+                <button class="btn btn-primary btn-sm" id="wrAiBtn" title="Escribe al menos 15 palabras para corregir con IA" ${wc < 15 || aiLoading ? 'disabled' : ''}>
                   ${aiLoading ? '⏳ Corrigiendo con IA...' : '🤖 Corregir con IA'}
                 </button>
                 <button class="btn btn-secondary btn-sm" id="wrModelBtn">${showModel ? '🙈 Ocultar modelo' : '👁️ Ver respuesta modelo'}</button>

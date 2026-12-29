@@ -205,12 +205,30 @@ window.AIWritingEvaluator = (() => {
     }
     const copyBtn = document.getElementById(`${uid}_copy`);
     if (copyBtn) {
+      const showCopied = () => {
+        copyBtn.textContent = '✅ Copiado';
+        setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 1600);
+      };
+      const fallbackCopy = (text) => {
+        try {
+          const tmp = document.createElement('textarea');
+          tmp.value = text;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(tmp);
+          if (ok) showCopied();
+        } catch {}
+      };
       copyBtn.onclick = () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(result.improvedVersion).then(() => {
-            copyBtn.textContent = '✅ Copiado';
-            setTimeout(() => { copyBtn.textContent = '📋 Copiar'; }, 1600);
-          });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(result.improvedVersion)
+            .then(showCopied)
+            .catch(() => fallbackCopy(result.improvedVersion));
+        } else {
+          fallbackCopy(result.improvedVersion);
         }
       };
     }
@@ -243,12 +261,12 @@ window.AIWritingEvaluator = (() => {
 
     container.innerHTML = `
       <div class="cloud-status-box ${currentUrl ? 'synced' : 'local'}" id="aiStatusBox" style="margin-bottom:12px;">
-        <strong>${currentUrl ? '🤖 Worker conectado' : '⚪ Sin configurar'}</strong>
+        <strong>${currentUrl ? '🤖 Worker configurado' : '⚪ Sin configurar'}</strong>
         · ${currentUrl ? esc(currentUrl) : 'Aún no has enlazado tu Cloudflare Worker gratuito.'}
       </div>
       <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
-        Tus API keys gratuitas (<strong>Gemini → Groq → OpenRouter</strong>) permanecen <strong>100% ocultas</strong> en Cloudflare Workers.
-        ${fromConfigFile ? 'URL cargada por defecto desde <code>js/ai-config.js</code>.' : 'También puedes fijarla permanentemente en <code>js/ai-config.js</code>.'}
+        Tus API keys gratuitas (<strong>Gemini → Groq → OpenRouter</strong>) permanecen <strong>ocultas</strong> en los Secrets de Cloudflare Workers.
+        ${fromConfigFile ? 'URL preinstalada desde <code>js/ai-config.js</code>.' : 'También puedes fijarla permanentemente en <code>js/ai-config.js</code>.'}
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
         <input
@@ -269,24 +287,38 @@ window.AIWritingEvaluator = (() => {
     const statusBox = document.getElementById('aiStatusBox');
 
     document.getElementById('btnSaveAiUrl').onclick = () => {
-      const saved = setWorkerUrl(input.value);
-      statusBox.className = `cloud-status-box ${saved ? 'synced' : 'local'}`;
-      statusBox.innerHTML = `<strong>${saved ? '🤖 Worker guardado' : '⚪ Sin configurar'}</strong> · ${saved ? esc(saved) : 'URL eliminada.'}`;
-      resBox.innerHTML = saved
-        ? '<span style="color:var(--success);font-weight:700;">✅ URL guardada en este dispositivo. Pulsa "Probar conexión" para verificar los proveedores.</span>'
-        : '<span style="color:var(--text-muted);">URL borrada.</span>';
+      setWorkerUrl(input.value);
+      const effective = getWorkerUrl();
+      input.value = effective;
+      const usedDefault = !normalizeUrl(input.value) ? false : (effective === normalizeUrl(window.AI_WORKER_CONFIG && window.AI_WORKER_CONFIG.workerUrl) && fromConfigFile);
+      statusBox.className = `cloud-status-box ${effective ? 'synced' : 'local'}`;
+      statusBox.innerHTML = `<strong>${effective ? '🤖 Worker configurado' : '⚪ Sin configurar'}</strong> · ${effective ? esc(effective) : 'URL eliminada.'}`;
+      if (effective) {
+        resBox.innerHTML = usedDefault
+          ? '<span style="color:var(--success);font-weight:700;">✅ URL activa (preconfigurada en <code>js/ai-config.js</code>). Pulsa "Probar conexión" para verificar los proveedores.</span>'
+          : '<span style="color:var(--success);font-weight:700;">✅ URL guardada en este dispositivo. Pulsa "Probar conexión" para verificar los proveedores.</span>';
+      } else {
+        resBox.innerHTML = '<span style="color:var(--text-muted);">URL borrada.</span>';
+      }
     };
 
     document.getElementById('btnTestAiUrl').onclick = async () => {
-      const urlToTest = normalizeUrl(input.value);
-      if (urlToTest) setWorkerUrl(urlToTest);
+      const urlToTest = normalizeUrl(input.value) || getWorkerUrl();
+      if (urlToTest) {
+        setWorkerUrl(urlToTest);
+        input.value = urlToTest;
+      }
       resBox.innerHTML = '<span style="color:var(--primary);font-weight:600;">⏳ Probando conexión con Cloudflare Worker...</span>';
       const check = await testConnection(urlToTest);
       if (!check.ok && !check.providers) {
+        statusBox.className = 'cloud-status-box error';
+        statusBox.innerHTML = `<strong>❌ Sin conexión</strong> · ${esc(urlToTest || 'URL vacía')}`;
         resBox.innerHTML = `<span style="color:var(--danger);font-weight:700;">❌ ${esc(check.error)}</span>`;
         return;
       }
       const p = check.providers || {};
+      statusBox.className = `cloud-status-box ${check.ok ? 'synced' : 'offline'}`;
+      statusBox.innerHTML = `<strong>${check.ok ? '✅ Worker operativo' : '⚠️ Faltan API keys en Secrets'}</strong> · ${esc(urlToTest)}`;
       const badge = (name, active) =>
         `<span class="pill" style="margin-right:6px;background:${active ? 'var(--success-soft)' : 'var(--surface-2)'};color:${active ? 'var(--success)' : 'var(--text-muted)'};font-weight:700;">${active ? '✅' : '⚪'} ${name}</span>`;
       resBox.innerHTML = `

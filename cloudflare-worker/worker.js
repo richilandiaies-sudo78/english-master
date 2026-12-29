@@ -141,14 +141,19 @@ export default {
 };
 
 function buildCorsHeaders(request, env) {
-  const reqOrigin = request.headers.get('Origin') || '*';
-  const allowed = (env.ALLOWED_ORIGIN || '').trim();
-  const originHeader = allowed ? (reqOrigin === allowed ? allowed : allowed) : '*';
+  const reqOrigin = (request.headers.get('Origin') || '').replace(/\/+$/, '');
+  const allowedRaw = (env.ALLOWED_ORIGIN || '').trim();
+  let originHeader = '*';
+  if (allowedRaw) {
+    const allowedList = allowedRaw.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+    originHeader = allowedList.includes(reqOrigin) ? reqOrigin : allowedList[0] || '*';
+  }
   return {
     'Access-Control-Allow-Origin': originHeader,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '86400'
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin'
   };
 }
 

@@ -718,9 +718,7 @@ window.App = (function () {
         const res = await CloudSync.syncProfileOnEnter(prof.id, handleRemoteUpdate);
         if (res.action === 'in_sync' || res.action === 'both_empty') showToast('☁️ Ya está sincronizado');
         else if (res.action === 'pushed' || res.action === 'uploaded_initial') showToast('⬆️ Progreso subido a la nube');
-        if (window.PWAManager) PWAManager.renderSettingsCard(document.getElementById('pwaSettingsBody'));
-        if (window.AIWritingEvaluator) AIWritingEvaluator.renderSettingsCard(document.getElementById('aiSettingsBody'));
-    drawCloudSettings();
+        drawCloudSettings();
       };
       document.getElementById('btnCloudPush').onclick = async () => {
         if (!prof) return;
@@ -740,6 +738,8 @@ window.App = (function () {
       };
     }
     drawCloudSettings();
+    if (window.PWAManager) PWAManager.renderSettingsCard(document.getElementById('pwaSettingsBody'));
+    if (window.AIWritingEvaluator) AIWritingEvaluator.renderSettingsCard(document.getElementById('aiSettingsBody'));
 
     document.getElementById('setAccent').onchange = (e) => {
       StorageManager.setPref('accent', e.target.value);
