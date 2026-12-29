@@ -1737,6 +1737,386 @@ window.GRAMMAR_MANUAL = {
         "explanation": "Estructura fija: 'apologise for + -ing'."
       }
     ]
+  },
+  "c1_unit01": {
+    "category": "Verbos de estado y matices del presente",
+    "overview": "En C1 muchos verbos normalmente estáticos ('be, think, see, weigh, taste, appear') cambian de significado al usarse en forma continua para indicar conducta temporal o acción activa.",
+    "whenToUse": [
+      "Conducta temporal inusual: He is being unreasonably stubborn today.",
+      "Proceso mental vs opinión: I think it's fair (opinión) vs I'm thinking of reconsidering (proceso).",
+      "Experiencias numeradas con 'This is the first/second/third time + Present Perfect'.",
+      "Hábitos irritantes con Present Continuous + 'forever / constantly / always'."
+    ],
+    "formula": {
+      "aff": "Sujeto + am/is/are being + adjetivo de conducta | This is the Nth time + have/has + pp.",
+      "neg": "Sujeto + isn't being + adj. | Sujeto + hasn't + pp.",
+      "q": "Why are you being so defensive? | How many times has this happened?"
+    },
+    "contrastES": "Nunca uses 'is being' con rasgos físicos o estados involuntarios ('is being tall' está mal), ni Present Simple tras 'This is the first time' (en inglés estándar/CAE es obligatorio Present Perfect).",
+    "quickCheck": [
+      {
+        "q": "Completa: 'This is the second time the supplier ___ late.'",
+        "options": [
+          "delivers",
+          "has delivered",
+          "is delivering"
+        ],
+        "answer": 1,
+        "explanation": "Tras 'This is the first/second time' va Present Perfect."
+      },
+      {
+        "q": "Elige la opción correcta para conducta temporal inusual:",
+        "options": [
+          "He is being very tall.",
+          "He is being unusually stubborn today.",
+          "I am thinking you are right."
+        ],
+        "answer": 1,
+        "explanation": "'Is being' solo aplica a conductas controlables y temporales."
+      }
+    ]
+  },
+  "c1_unit02": {
+    "category": "Futuro avanzado e inminencia",
+    "overview": "Sustituye los futuros básicos por estructuras de registro C1 que expresan agenda oficial ('be to'), programación ('be due to'), inminencia ('be about to / on the point of') y certeza lógica ('be bound to').",
+    "whenToUse": [
+      "Agenda formal/prensa: The Prime Minister is to visit Lisbon.",
+      "Horario/previsión oficial: The line is due to open in May.",
+      "Inminencia: on the point of + -ing / on the verge of + sust./-ing.",
+      "Duración hasta un hito futuro: By July I will have been teaching for ten years."
+    ],
+    "formula": {
+      "aff": "be to / be due to / be bound to + base | be on the point of + -ing | will have been + -ing.",
+      "neg": "be unlikely to + base | won't have been + -ing.",
+      "q": "When is the train due to arrive? | How long will you have been working here by May?"
+    },
+    "contrastES": "Fallo típico de CAE: 'on the point to leave' (debe ser 'on the point OF leaving') y meter 'will' tras 'once / as soon as / by the time' ('Once the contract has been signed', no 'will be signed').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'She was on the point of ___ when the phone rang.'",
+        "options": [
+          "leave",
+          "to leave",
+          "leaving"
+        ],
+        "answer": 2,
+        "explanation": "'On the point of' lleva preposición 'of' -> siempre -ing."
+      },
+      {
+        "q": "Completa: 'With such preparation, you are ___ to pass.'",
+        "options": [
+          "due",
+          "bound",
+          "verge"
+        ],
+        "answer": 1,
+        "explanation": "'Be bound to' = seguro que va a ocurrir."
+      }
+    ]
+  },
+  "c1_unit03": {
+    "category": "Pasado narrativo y planes frustrados",
+    "overview": "Domina el contraste fino entre 'would' (hábitos repetidos nostálgicos) y 'used to' (estados y hábitos), los planes frustrados ('was/were going to'), el destino posterior ('was to') y las inversiones dramáticas ('No sooner... than / Hardly... when').",
+    "whenToUse": [
+      "Hábitos repetidos nostálgicos: Every summer we would cycle to the harbour.",
+      "Planes pasados no cumplidos: We were going to move, but the deal fell through.",
+      "Destino posterior en biografías: That meeting was to change her life.",
+      "Inmediatez enfática: No sooner had we arrived than it poured / Hardly had we sat down when..."
+    ],
+    "formula": {
+      "aff": "No sooner had + suj. + pp + than + Past Simple | Hardly had + suj. + pp + when + Past Simple.",
+      "neg": "Sujeto + didn't use to + base | had not been + -ing.",
+      "q": "What were you going to say? | Had they been waiting long?"
+    },
+    "contrastES": "No confundas las parejas: 'No sooner' SIEMPRE va con 'than' y 'Hardly' SIEMPRE con 'when'. Además, nunca uses 'would' con estados ('would live' es incorrecto; usa 'used to live').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'No sooner had the play ended ___ the audience stood up.'",
+        "options": [
+          "when",
+          "than",
+          "then"
+        ],
+        "answer": 1,
+        "explanation": "'No sooner ... than' es una pareja fija."
+      },
+      {
+        "q": "¿Cuál es incorrecta?",
+        "options": [
+          "We used to own a boat.",
+          "We would sail every Sunday.",
+          "We would own a boat."
+        ],
+        "answer": 2,
+        "explanation": "'Own' es un verbo de estado y no admite 'would'."
+      }
+    ]
+  },
+  "c1_unit04": {
+    "category": "Pasivas avanzadas e impersonales",
+    "overview": "Las pasivas impersonales ('is widely believed to', 'is alleged to have been'), los causatives de experiencia negativa ('had his wallet stolen') y 'need + -ing' son marcas clave de registro C1.",
+    "whenToUse": [
+      "Pasiva impersonal (presente/progreso/pasado): is rumoured to be negotiating / is alleged to have been stolen.",
+      "Experiencia negativa sufrida: She had her passport stolen on the ferry.",
+      "Sentido pasivo con 'need + -ing': These regulations urgently need overhauling.",
+      "Atribución formal: The delay was attributed to a signalling fault."
+    ],
+    "formula": {
+      "aff": "Sujeto + is believed/alleged/thought + to (be / have / have been) + verbo | have + obj + pp.",
+      "neg": "It is not thought that... | Sujeto + is not believed to...",
+      "q": "When is the manuscript thought to have been written?"
+    },
+    "contrastES": "Nunca mezcles sujeto personal con 'that' ('The CEO is believed that she...' es incorrecto: usa 'It is believed that the CEO...' o 'The CEO is believed to...'). Tampoco digas 'He was stolen his wallet' (usa 'He had his wallet stolen').",
+    "quickCheck": [
+      {
+        "q": "Elige la correcta:",
+        "options": [
+          "The roof needs to repair.",
+          "The roof needs repairing.",
+          "The roof is needing repair."
+        ],
+        "answer": 1,
+        "explanation": "'Need + -ing' equivale a 'need to be repaired'."
+      },
+      {
+        "q": "Transforma al pasado: 'The mosaic is thought ___ in 300 AD.'",
+        "options": [
+          "to be made",
+          "to have been made",
+          "that it was made"
+        ],
+        "answer": 1,
+        "explanation": "Acción pasiva en el pasado -> 'to have been + participio'."
+      }
+    ]
+  },
+  "c1_unit05": {
+    "category": "Condicionales mixtos e inversión",
+    "overview": "Combina tiempos en condicionales mixtos (pasado -> presente o presente -> pasado), elimina 'if' mediante inversión formal ('Had I known, Should you need, Were it not for') y usa conectores precisos ('But for, Provided that, Otherwise').",
+    "whenToUse": [
+      "Mixto (pasado -> presente): If I had taken that job, I'd be living in Dublin now.",
+      "Inversión formal sin 'if': Had we known... / Should you require... / Were it not for...",
+      "But for + sustantivo (= sin / de no ser por): But for her help, we would have failed.",
+      "Provided that / As long as + Present Simple (nunca 'will')."
+    ],
+    "formula": {
+      "aff": "Had + suj. + pp | Should + suj. + base | Were it not for + sustantivo.",
+      "neg": "Had + suj. + not + pp (SIN contracción 'Hadn't' al principio).",
+      "q": "Supposing the train were cancelled, what would we do?"
+    },
+    "contrastES": "Error muy penalizado en CAE: contraer 'Hadn't I known' o 'Weren't it for' al inicio de la frase. En inversiones negativas la palabra 'not' va SIEMPRE separada detrás del sujeto ('Had I not known', 'Were it not for').",
+    "quickCheck": [
+      {
+        "q": "Elige la inversión negativa correcta:",
+        "options": [
+          "Hadn't we booked early, we would have paid more.",
+          "Had we not booked early, we would have paid more.",
+          "If had we not booked early, we would have paid more."
+        ],
+        "answer": 1,
+        "explanation": "Nunca contraigas 'Hadn't' al inicio; usa 'Had + sujeto + not + participio'."
+      },
+      {
+        "q": "Completa: '___ her quick thinking, the deal would have collapsed.'",
+        "options": [
+          "But for",
+          "Unless",
+          "Provided"
+        ],
+        "answer": 0,
+        "explanation": "'But for + sustantivo' = de no ser por."
+      }
+    ]
+  },
+  "c1_unit06": {
+    "category": "Modales avanzados en pasado",
+    "overview": "Afina matices clave de C1: 'needn't have' (hecho en vano) vs 'didn't need to' (no hacía falta), 'may/might well' (muy probable), 'might as well' (ya puestos), 'could/might have' (reproche) y 'couldn't have been more...' (elogio máximo).",
+    "whenToUse": [
+      "Acción realizada innecesariamente: You needn't have printed 50 copies!",
+      "Alta probabilidad: The committee may well approve the plan.",
+      "Sugerencia pragmática: Since it's raining, we might as well take a taxi.",
+      "Reproche suave: You might have told me the time had changed!"
+    ],
+    "formula": {
+      "aff": "may/might well + base | might as well + base | ought to have + pp.",
+      "neg": "needn't have + pp | couldn't have been more + adj.",
+      "q": "Need we have brought so much equipment?"
+    },
+    "contrastES": "No añadas 'to' tras 'may well' o 'might as well' ('may well win', no 'may well to win'), pero sí inclúyelo siempre tras 'ought' ('ought to have checked').",
+    "quickCheck": [
+      {
+        "q": "El museo era gratis, así que NO pagamos entrada:",
+        "options": [
+          "We needn't have paid.",
+          "We didn't need to pay.",
+          "We mustn't have paid."
+        ],
+        "answer": 1,
+        "explanation": "No era necesario y no se hizo -> 'didn't need to pay'."
+      },
+      {
+        "q": "Completa el reproche: 'You ___ warned me about the extra fee!'",
+        "options": [
+          "might have",
+          "needn't have",
+          "must have"
+        ],
+        "answer": 0,
+        "explanation": "'You might/could have + participio' expresa reproche."
+      }
+    ]
+  },
+  "c1_unit07": {
+    "category": "Verbos de reporte y subjuntivo",
+    "overview": "Reemplaza 'said/told' por verbos precisos ('deny, urge, reassure, object to, congratulate on, blame for') respetando su patrón exacto, y usa el subjuntivo formal tras 'insist, demand, recommend, stipulate that'.",
+    "whenToUse": [
+      "Verbo + (having) + -ing: He flatly denied having leaked the memo.",
+      "Verbo + persona + to: They urged staff to review the terms.",
+      "Verbo + prep + -ing: objected to building / congratulated her on winning / blamed him for mishandling.",
+      "Subjuntivo formal: The board insisted that the audit be completed / not be delayed."
+    ],
+    "formula": {
+      "aff": "insist/demand/recommend + that + sujeto + (should) + verbo base (sin -s).",
+      "neg": "insist/demand + that + sujeto + not + verbo base (sin 'don't/doesn't').",
+      "q": "Did they object to relocating the bus stop?"
+    },
+    "contrastES": "Tres fallos clásicos de hispanohablantes en C1: 'congratulate for' (es ON), 'object to + infinitivo' (es -ING porque 'to' es preposición) y olvidar el objeto persona tras 'reassure' ('reassure us that...').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'Locals strongly objected ___ the old theatre.'",
+        "options": [
+          "to close",
+          "to closing",
+          "closing"
+        ],
+        "answer": 1,
+        "explanation": "'Object to + -ing'."
+      },
+      {
+        "q": "Completa el subjuntivo: 'It is vital that he ___ the deadline.'",
+        "options": [
+          "doesn't miss",
+          "not miss",
+          "not misses"
+        ],
+        "answer": 1,
+        "explanation": "Subjuntivo negativo formal: 'not + verbo base' ('not miss')."
+      }
+    ]
+  },
+  "c1_unit08": {
+    "category": "Phrasal verbs C1 y polisemia",
+    "overview": "Los phrasal verbs de tres partes ('put up with, live up to, come down to, get round to, do away with, come up against') son inseparables y esenciales tanto en conversación como en CAE Reading & Use of English.",
+    "whenToUse": [
+      "Inseparables (objeto siempre al final): put up with it, live up to expectations.",
+      "Con preposición 'to' + -ing: get round to answering, come down to practising.",
+      "Cambio y resolución: bring about (provocar cambio), iron out (limar detalles), carry out (llevar a cabo).",
+      "Sustantivos derivados: breakthrough, setback, outcome, drawback."
+    ],
+    "formula": {
+      "aff": "Verbo + partícula 1 + partícula 2 + objeto / -ing.",
+      "neg": "haven't got round to + -ing | didn't live up to + sustantivo.",
+      "q": "Have you got round to reading the draft yet?"
+    },
+    "contrastES": "Ojo con 'get round to': el 'to' es preposición, así que SIEMPRE pide -ing ('got round to fixing', nunca 'to fix'). Y recuerda 'carry out a study' (nunca 'make out a study').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'I haven't got round to ___ that email yet.'",
+        "options": [
+          "answer",
+          "answering",
+          "answered"
+        ],
+        "answer": 1,
+        "explanation": "'Get round to + -ing'."
+      },
+      {
+        "q": "Elige el orden correcto:",
+        "options": [
+          "I can't put up it with.",
+          "I can't put up with it.",
+          "I can't put it up with."
+        ],
+        "answer": 1,
+        "explanation": "Los phrasal verbs de 3 partes son inseparables: el pronombre va al final."
+      }
+    ]
+  },
+  "c1_unit09": {
+    "category": "Cohesión y sustitución",
+    "overview": "La fluidez escrita en C1 nace de enlazar párrafos con conectores precisos ('albeit, thereby, hence, conversely, notwithstanding, in light of') y evitar repeticiones mediante sustitución ('do so, that of / those of, hope so / not').",
+    "whenToUse": [
+      "Concesión sin verbo: steady, albeit slower than forecast.",
+      "Resultado directo con gerundio: cut traffic, thereby lowering emissions.",
+      "Evitar repetir sustantivos en comparaciones: Madrid's metro vs that of Bilbao / rules vs those of Spain.",
+      "Sustituir frase verbal formalmente: Anyone wishing to apply may do so online."
+    ],
+    "formula": {
+      "aff": "albeit + adj/prep | thereby + -ing | that of (sing.) / those of (pl.) | do so.",
+      "neg": "I hope not / I believe not / Experience suggests not.",
+      "q": "Are you eligible? If so, apply now; if not, contact support."
+    },
+    "contrastES": "No pongas sujeto + verbo detrás de 'albeit' ('albeit it was slow' está mal -> 'albeit slow') ni detrás de 'thereby' ('thereby it reduced' -> 'thereby reducing'). Y nunca digas 'I hope no' (siempre 'I hope not').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'The course was intense, ___ deeply rewarding.'",
+        "options": [
+          "although",
+          "albeit",
+          "however"
+        ],
+        "answer": 1,
+        "explanation": "Concesión corta sin verbo: 'albeit'."
+      },
+      {
+        "q": "Completa: 'They lowered fares, ___ attracting more commuters.'",
+        "options": [
+          "hence",
+          "thereby",
+          "conversely"
+        ],
+        "answer": 1,
+        "explanation": "'Thereby + -ing' expresa el resultado directo."
+      }
+    ]
+  },
+  "c1_unit10": {
+    "category": "Registro formal y hedging",
+    "overview": "Dominar la transferencia de registro (de coloquial a formal/ejecutivo) y el 'hedging' diplomático ('would appear to, arguably, have reservations about, with respect') marca el salto real a C1.",
+    "whenToUse": [
+      "Verbos latinos formales: investigate (look into), rectify (sort out), ascertain (find out), circulate (send round).",
+      "Nominalización: Widespread complaints prompted a revision of the policy.",
+      "Hedging académico/ejecutivo: The data would appear to suggest... / This is arguably the most feasible option.",
+      "Discrepar con tacto: With respect, I have some reservations about..."
+    ],
+    "formula": {
+      "aff": "would appear/seem to + base | arguably + superlativo | a sizeable proportion of...",
+      "neg": "have reservations about + sust./-ing | fail to substantiate...",
+      "q": "Would it be feasible to circulate a tentative draft in due course?"
+    },
+    "contrastES": "Recuerda que en registro formal CAE no se usan contracciones ('I am writing', no 'I'm writing'), 'have reservations' lleva siempre 'about', e 'in due course' nunca lleva artículo ('the').",
+    "quickCheck": [
+      {
+        "q": "Sustituye formalmente 'fix the billing difference':",
+        "options": [
+          "sort out the bill mix-up",
+          "rectify the billing discrepancy",
+          "patch up the bill"
+        ],
+        "answer": 1,
+        "explanation": "'Rectify the billing discrepancy' es el registro formal exacto."
+      },
+      {
+        "q": "Completa: 'Full details will be sent ___.'",
+        "options": [
+          "in the due course",
+          "in due course",
+          "on due course"
+        ],
+        "answer": 1,
+        "explanation": "Locución fija sin artículo: 'in due course'."
+      }
+    ]
   }
 };
 

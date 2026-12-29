@@ -148,7 +148,7 @@ window.ExamCenter = (function () {
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${['B2', 'B1', 'A2', 'A1', 'C1', 'C2'].filter(lv => StorageManager.getUnitsByLevel(lv).length > 0).map((lv, idx) => `
+            ${['C2', 'C1', 'B2', 'B1', 'A2', 'A1'].filter(lv => StorageManager.getUnitsByLevel(lv).length > 0).map((lv, idx) => `
               <button class="btn ${idx === 0 ? 'btn-white' : 'btn-secondary'}" ${idx === 0 ? '' : 'style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);"'} data-gen-rand="${lv}">🎲 Examen Aleatorio ${lv}</button>
             `).join('')}
           </div>
@@ -235,18 +235,12 @@ window.ExamCenter = (function () {
           if (ex) runExam(container, ex, btn.dataset.timed === '1');
         };
       });
-      document.getElementById('btnGenRandomA2').onclick = () => {
-        const rand = generateRandomExam('A2');
-        if (rand) runExam(container, rand, true);
-      };
-      document.getElementById('btnGenRandomB1').onclick = () => {
-        const rand = generateRandomExam('B1');
-        if (rand) runExam(container, rand, true);
-      };
-      document.getElementById('btnGenRandomA1').onclick = () => {
-        const rand = generateRandomExam('A1');
-        if (rand) runExam(container, rand, true);
-      };
+      container.querySelectorAll('[data-gen-rand]').forEach(btn => {
+        btn.onclick = () => {
+          const rand = generateRandomExam(btn.dataset.genRand);
+          if (rand) runExam(container, rand, true);
+        };
+      });
     }
 
     draw();

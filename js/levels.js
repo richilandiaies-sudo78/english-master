@@ -74,7 +74,7 @@ window.CEFR_LEVELS = [
     icon: '🎯',
     color: '#7c3aed',
     gradient: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 55%, #4f46e5 100%)',
-    description: 'Expresión espontánea, precisa y estructurada: inversión enfática, cláusulas participiales, ironía, liderazgo y discurso complejo.',
+    description: '10 unidades completas basadas en Advanced Language Practice (Michael Vince): tiempos avanzados, pasivas, condicionales mixtos, modales en pasado, phrasal verbs, registro formal y 4 simulacros oficiales CAE & EOI C1.',
     plannedUnits: [
       { title: 'Liderazgo y Estrategia', desc: 'Discurso ejecutivo, hedging y diplomacia' },
       { title: 'Énfasis y Estilo Avanzado', desc: 'Inversión negativa (Not only..., Seldom...) y cleft sentences' },
