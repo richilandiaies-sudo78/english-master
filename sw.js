@@ -4,14 +4,11 @@
    - Offline cache fallback so the app works without signal
    - Never intercepts Firebase / cross-origin API calls
    ========================================================= */
-const CACHE_NAME = 'english-master-pwa-v1';
+const CACHE_NAME = 'english-master-pwa-v2';
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
   "./js/app.js",
   "./js/audio.js",
   "./js/cloud-sync.js",
@@ -25,6 +22,18 @@ const ASSETS = [
   "./js/readings.js",
   "./js/storage.js",
   "./css/styles.css",
+  "./data/b2/unit01.js",
+  "./data/b2/unit02.js",
+  "./data/b2/unit03.js",
+  "./data/b2/unit04.js",
+  "./data/b2/unit05.js",
+  "./data/b2/unit06.js",
+  "./data/b2/unit07.js",
+  "./data/b2/unit08.js",
+  "./data/b2/unit09.js",
+  "./data/b2/unit10.js",
+  "./data/b2/unit11.js",
+  "./data/b2/unit12.js",
   "./data/grammar/grammar_manual.js",
   "./data/a1/unit01.js",
   "./data/a1/unit02.js",
@@ -53,6 +62,7 @@ const ASSETS = [
   "./data/exams/a2_exams_extra.js",
   "./data/exams/b1_exams.js",
   "./data/exams/b1_exams_extra.js",
+  "./data/exams/b2_exams.js",
   "./data/exams/ef_mastery_exams.js",
   "./data/b1/unit01.js",
   "./data/b1/unit02.js",
@@ -68,7 +78,8 @@ const ASSETS = [
   "./data/b1/unit12.js",
   "./data/readings/a1_readings.js",
   "./data/readings/a2_readings.js",
-  "./data/readings/b1_readings.js"
+  "./data/readings/b1_readings.js",
+  "./data/readings/b2_readings.js"
 ];
 
 self.addEventListener('install', (event) => {

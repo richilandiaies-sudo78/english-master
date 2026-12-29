@@ -236,12 +236,14 @@ window.GrammarGuide = (function () {
   function renderLevelManual(container, initialLevel = 'ALL', initialSubTab = 'topics') {
     if (window.AudioEngine) AudioEngine.stop();
     let subTab = initialSubTab === 'verbs' ? 'verbs' : 'topics';
-    let levelFilter = ['A1', 'A2', 'B1'].includes(initialLevel) ? initialLevel : 'ALL';
+    const ALL_LVLS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    let levelFilter = ALL_LVLS.includes(initialLevel) ? initialLevel : 'ALL';
     let query = '';
     let expandedId = null;
 
     function draw() {
-      const units = StorageManager.getAllUnits().filter(u => ['A1', 'A2', 'B1'].includes(u.cefr));
+      const units = StorageManager.getAllUnits().filter(u => ALL_LVLS.includes(u.cefr));
+      const activeLvls = ALL_LVLS.filter(l => units.some(u => u.cefr === l));
       const verbs = getVerbs();
       const q = query.trim().toLowerCase();
 
@@ -277,7 +279,7 @@ window.GrammarGuide = (function () {
 
           <div class="card" style="margin-bottom:18px;background:linear-gradient(135deg, #1e293b 0%, #334155 100%);color:#fff;border:none;">
             <h1 style="font-size:1.5rem;margin-bottom:6px;">
-              ${subTab === 'topics' ? '📘 Guía de Gramática A1, A2 y B1' : '⚡ Tabla de Verbos Irregulares A1 a B1'}
+              ${subTab === 'topics' ? '📘 Guía de Gramática (A1 → C2)' : '⚡ Tabla de Verbos Irregulares (A1 → C2)'}
             </h1>
             <p style="opacity:0.9;font-size:0.94rem;">
               ${subTab === 'topics'
@@ -289,7 +291,7 @@ window.GrammarGuide = (function () {
           <div class="card" style="margin-bottom:16px;padding:16px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${['ALL', 'A1', 'A2', 'B1'].map(lvl => `
+                ${['ALL', ...activeLvls].map(lvl => `
                   <button class="btn btn-sm ${levelFilter === lvl ? 'btn-primary' : 'btn-secondary'}" data-gm-lvl="${lvl}">
                     ${lvl === 'ALL' ? 'Todos' : lvl}
                   </button>
@@ -305,7 +307,8 @@ window.GrammarGuide = (function () {
                 const m = getManual(u.id);
                 const done = StorageManager.isCompleted(u.id, 'grammar');
                 const open = expandedId === u.id;
-                const lvlColor = u.cefr === 'A1' ? '#4f46e5' : (u.cefr === 'A2' ? '#0891b2' : '#059669');
+                const lvlColors = { A1: '#4f46e5', A2: '#0891b2', B1: '#059669', B2: '#d97706', C1: '#7c3aed', C2: '#be123c' };
+                const lvlColor = lvlColors[u.cefr] || '#4f46e5';
                 return `
                   <div class="card grammar-index-card" style="border-left:4px solid ${lvlColor};">
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
@@ -364,7 +367,7 @@ window.GrammarGuide = (function () {
                   </tbody>
                 </table>
               </div>
-              <div style="margin-top:12px;font-size:0.84rem;color:var(--text-muted);">Mostrando ${filteredVerbs.length} de ${verbs.length} verbos irregulares frecuentes de A1 a B1.</div>
+              <div style="margin-top:12px;font-size:0.84rem;color:var(--text-muted);">Mostrando ${filteredVerbs.length} de ${verbs.length} verbos irregulares frecuentes.</div>
             </div>
           `}
         </div>

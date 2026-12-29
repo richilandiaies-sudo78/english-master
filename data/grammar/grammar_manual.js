@@ -1281,6 +1281,462 @@ window.GRAMMAR_MANUAL = {
         "explanation": "Solo tras sonido /t/ o /d/ (wanted, needed, decided)."
       }
     ]
+  },
+  "b2_unit01": {
+    "category": "Tiempos presentes y colocaciones",
+    "overview": "En B2 el Present Continuous se amplía para quejas por hábitos molestos ('always + -ing') y procesos cambiantes. Además, dominar el contraste entre Present Perfect Simple (resultado/número de veces) y Continuous (duración/esfuerzo) junto con 'make vs do' es clave en FCE.",
+    "whenToUse": [
+      "Quejarte de un hábito irritante: He is always leaving his clothes on the floor.",
+      "Resultado concreto o número de veces: I've phoned her six times today.",
+      "Duración o causa de cansancio reciente: I'm tired because I've been cooking all morning.",
+      "Colocaciones fijas: make an effort / an excuse / a decision vs. do housework / exercise / a favour."
+    ],
+    "formula": {
+      "aff": "Sujeto + am/is/are + always + verbo-ing | have/has been + verbo-ing.",
+      "neg": "Sujeto + haven't/hasn't + participio / haven't/hasn't been + verbo-ing.",
+      "q": "How long have you been + verbo-ing? | How many times have you + participio?"
+    },
+    "contrastES": "Un fallo clásico de hispanohablantes es decir 'make exercise' o 'make homework' por traducción literal de 'hacer'. En inglés las tareas, el ejercicio y los favores siempre van con DO.",
+    "quickCheck": [
+      {
+        "q": "Elige la forma correcta con número de veces:",
+        "options": [
+          "I've been calling him five times.",
+          "I've called him five times.",
+          "I call him five times today."
+        ],
+        "answer": 1,
+        "explanation": "Con número exacto de repeticiones siempre usamos Present Perfect Simple."
+      },
+      {
+        "q": "Elige la colocación correcta:",
+        "options": [
+          "Could you make me a favour?",
+          "Could you do me a favour?",
+          "Could you make housework?"
+        ],
+        "answer": 1,
+        "explanation": "Siempre 'do someone a favour' y 'do housework'."
+      }
+    ]
+  },
+  "b2_unit02": {
+    "category": "Adjetivos y comparación",
+    "overview": "Diferenciar adjetivos en -ed (emoción) y -ing (causa) y manejar transformaciones de comparación con adverbios ('more quickly than', 'as well as', 'one of the easiest') son dos pilares del Use of English Part 4.",
+    "whenToUse": [
+      "Sentimiento de persona (-ed): I was thrilled / exhausted / embarrassed.",
+      "Cualidad de algo (-ing): It was a thrilling / exhausting / confusing experience.",
+      "Transformaciones con 'as... as': Sailing is not as cheap as cycling.",
+      "Adverbios comparativos: Sarah finished more quickly than Janusz."
+    ],
+    "formula": {
+      "aff": "much / far + comparativo + than | one of the + superlativo + sust. plural.",
+      "neg": "not as + adjetivo/adverbio + as.",
+      "q": "Which hobby is the most enjoyable / the easiest to take up?"
+    },
+    "contrastES": "Evita los tres errores más frecuentes en B2: 'more cheaper' (doble comparativo), 'more hardly' (hardly = apenas; usa 'harder') y 'as ... than' (siempre 'as ... as').",
+    "quickCheck": [
+      {
+        "q": "Completa la transformación: 'Maria doesn't play tennis ___ her brothers.'",
+        "options": [
+          "as good as",
+          "as well as",
+          "as well than"
+        ],
+        "answer": 1,
+        "explanation": "Con el verbo 'play' necesitamos el adverbio 'well' y 'as ... as'."
+      },
+      {
+        "q": "Elige el adjetivo correcto: 'The documentary was deeply ___.'",
+        "options": [
+          "fascinated",
+          "fascinating",
+          "bored"
+        ],
+        "answer": 1,
+        "explanation": "Describe la cualidad del documental -> -ing ('fascinating')."
+      }
+    ]
+  },
+  "b2_unit03": {
+    "category": "Narrativa en pasado",
+    "overview": "Para narrar relatos fluidos en B2 necesitas combinar cuatro tiempos pasados: Past Simple (hechos), Past Continuous (escena en marcha), Past Perfect Simple (hecho anterior) y Past Perfect Continuous (duración previa).",
+    "whenToUse": [
+      "Hábito o estado pasado que ya no existe: We used to live by the sea.",
+      "Hecho anterior a otro momento pasado: I realised I had left my passport on the plane.",
+      "Duración previa interrumpida: We had been walking for three hours when it started to rain.",
+      "Léxico de viajes: travel (general incontable), journey (trayecto A->B), trip (viaje corto), way (camino)."
+    ],
+    "formula": {
+      "aff": "Sujeto + had + participio | Sujeto + had been + verbo-ing.",
+      "neg": "Sujeto + hadn't + participio | Sujeto + didn't use to + verbo base.",
+      "q": "Had + sujeto + participio? | How long had you been + verbo-ing?"
+    },
+    "contrastES": "No traduzcas 'un viaje' como 'a travel' ('travel' es incontable: usa 'a trip' o 'a journey'). Además, 'would' solo sirve para hábitos repetidos pasados, nunca para estados ('used to live', no 'would live').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'We stopped at a café on the ___ to the beach.'",
+        "options": [
+          "trip",
+          "travel",
+          "way"
+        ],
+        "answer": 2,
+        "explanation": "'De camino a' siempre es 'on the way to'."
+      },
+      {
+        "q": "Completa: 'He was exhausted because he ___ all day.'",
+        "options": [
+          "had been travelling",
+          "has been travelling",
+          "used to travel"
+        ],
+        "answer": 0,
+        "explanation": "Causa de cansancio en pasado con duración -> Past Perfect Continuous."
+      }
+    ]
+  },
+  "b2_unit04": {
+    "category": "Énfasis y cuantificación",
+    "overview": "Dominar 'so vs. such' y 'too vs. enough' es imprescindible en el B2 First tanto en Use of English como en Writing (reseñas y ensayos).",
+    "whenToUse": [
+      "So + adjetivo/adverbio o + much/many/little/few: so fresh, so many dishes.",
+      "Such + (a/an) + adjetivo + sustantivo: such a cosy café, such lovely food.",
+      "Too + adjetivo (exceso negativo): too noisy to talk.",
+      "Adjetivo + enough / enough + sustantivo: warm enough / enough money."
+    ],
+    "formula": {
+      "aff": "so + adj + that | such (a/an) + adj + sust. + that.",
+      "neg": "not + adj + enough (+ to) | not enough + sustantivo.",
+      "q": "Was the service fast enough? / Did you have enough time?"
+    },
+    "contrastES": "Nunca pongas 'too much' antes de un adjetivo ('too expensive', no 'too much expensive'), y distingue 'food' (comida en general), 'dish' (plato/receta) y 'meal' (desayuno/almuerzo/cena).",
+    "quickCheck": [
+      {
+        "q": "Completa: 'It was ___ amazing dish that we ordered another one.'",
+        "options": [
+          "so",
+          "such",
+          "such an"
+        ],
+        "answer": 2,
+        "explanation": "'Dish' es singular contable y 'amazing' empieza por vocal -> 'such an'."
+      },
+      {
+        "q": "Elige el orden correcto:",
+        "options": [
+          "We don't have time enough.",
+          "The room wasn't enough warm.",
+          "The room wasn't warm enough."
+        ],
+        "answer": 2,
+        "explanation": "'Enough' va detrás de adjetivos y delante de sustantivos."
+      }
+    ]
+  },
+  "b2_unit05": {
+    "category": "Condicionales y cortesía",
+    "overview": "Consolida los condicionales 0, 1 y 2 (con 'unless') junto a las preguntas indirectas formales, esenciales para cartas de consulta y correos B2.",
+    "whenToUse": [
+      "First Conditional + unless (= if not): You will pass unless you stop studying.",
+      "Second Conditional (hipótesis): If I studied abroad, I would gain independence.",
+      "Preguntas indirectas educadas: Could you tell me how much the course costs?",
+      "Verbos confusos: attend (asistir a clase), assist (ayudar), join (unirse a club), find out (averiguar)."
+    ],
+    "formula": {
+      "aff": "Could you tell me + Wh- + sujeto + verbo? | I'd like to know + if/whether + sujeto + verbo.",
+      "neg": "Unless + sujeto + verbo afirmativo (= If + negativo).",
+      "q": "Do you know whether accommodation is included?"
+    },
+    "contrastES": "'Assist' es un falso amigo muy común: significa ayudar, NO asistir a clase (que es 'attend'). Y en preguntas indirectas nunca uses 'do/does/did' ni inviertas sujeto y verbo.",
+    "quickCheck": [
+      {
+        "q": "Elige la pregunta indirecta correcta:",
+        "options": [
+          "Could you tell me where is the station?",
+          "Could you tell me where the station is?",
+          "Could you tell me where does the station be?"
+        ],
+        "answer": 1,
+        "explanation": "En preguntas indirectas el orden es sujeto + verbo ('where the station is')."
+      },
+      {
+        "q": "Completa: 'All students must ___ their weekly tutorials.'",
+        "options": [
+          "assist",
+          "attend",
+          "join"
+        ],
+        "answer": 1,
+        "explanation": "Asistir a clase o tutoría es 'attend'."
+      }
+    ]
+  },
+  "b2_unit06": {
+    "category": "Futuro avanzado y verbos confusos",
+    "overview": "Amplía el futuro con Future Continuous (en progreso en un momento futuro) y Future Perfect (completado antes de una fecha futura), más verbos clave de percepción y prevención.",
+    "whenToUse": [
+      "Future Continuous: This time next week I will be flying to Costa Rica.",
+      "Future Perfect (con 'by + fecha'): By 2050, 70% of rainforests will have vanished.",
+      "Prevención: prevent someone from + -ing / avoid + -ing / protect someone from.",
+      "Llegada: reach + lugar (sin preposición) / arrive at-in / get to."
+    ],
+    "formula": {
+      "aff": "will be + verbo-ing | will have + participio pasado.",
+      "neg": "won't be + verbo-ing | won't have + participio pasado.",
+      "q": "What will you be doing at 8 pm? | Will you have finished by Friday?"
+    },
+    "contrastES": "No confundas 'prevent' con 'avoid' (nunca digas 'avoid people from hunting', di 'prevent people from hunting'). Tampoco pongas preposición detrás de 'reach' ('reach the summit', no 'reach at').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'By 2040, petrol cars ___ from most European city centres.'",
+        "options": [
+          "will disappear",
+          "will have disappeared",
+          "are disappearing"
+        ],
+        "answer": 1,
+        "explanation": "'By + fecha futura' pide Future Perfect."
+      },
+      {
+        "q": "Completa: 'The law ___ factories from polluting the river.'",
+        "options": [
+          "avoids",
+          "prevents",
+          "protects"
+        ],
+        "answer": 1,
+        "explanation": "Estructura fija: 'prevent someone from + -ing'."
+      }
+    ]
+  },
+  "b2_unit07": {
+    "category": "Artículos e incontables",
+    "overview": "En B2 el control de los sustantivos incontables (advice, accommodation, equipment, furniture, information, news, luggage) y del artículo cero en generalizaciones marca la diferencia en precisión.",
+    "whenToUse": [
+      "Incontables sin 'a/an' ni plural: some advice, free accommodation, new equipment.",
+      "Individualizar con 'a piece of / an item of': a useful piece of advice.",
+      "Artículo cero en generalizaciones: Employers value experience and honesty.",
+      "Diferencias clave: job (contable) vs work (incontable); fun (divertido) vs funny (gracioso)."
+    ],
+    "formula": {
+      "aff": "some / a lot of / much / little + sustantivo incontable + verbo en SINGULAR.",
+      "neg": "not much + incontable | no + incontable.",
+      "q": "How much information / luggage / experience do you have?"
+    },
+    "contrastES": "En español 'consejos, noticias, muebles, alojamientos' van en plural, pero en inglés son incontables singulares: 'The news IS good', 'The furniture IS modern', 'Accommodation IS expensive'.",
+    "quickCheck": [
+      {
+        "q": "Elige la frase correcta:",
+        "options": [
+          "He found a well-paid work.",
+          "He found a well-paid job.",
+          "He found many works."
+        ],
+        "answer": 1,
+        "explanation": "Un puesto concreto siempre es 'a job'."
+      },
+      {
+        "q": "Completa: 'The news about the scholarship ___ wonderful!'",
+        "options": [
+          "are",
+          "is",
+          "were"
+        ],
+        "answer": 1,
+        "explanation": "'News' siempre lleva verbo en singular."
+      }
+    ]
+  },
+  "b2_unit08": {
+    "category": "Gerundio e infinitivo",
+    "overview": "Algunos verbos exigen -ing ('avoid, deny, risk, suggest, recommend, it's worth, it's no use'), otros exigen to-infinitive ('manage, afford, refuse, agree'), y un grupo clave cambia de significado ('remember, forget, stop, try, regret').",
+    "whenToUse": [
+      "Recuerdo pasado vs obligación: remember flying (recuerdo) vs remember to lock (no olvides).",
+      "Dejar hábito vs parar para hacer: stop smoking vs stop to drink water.",
+      "Probar solución vs intentar con esfuerzo: try tying it tighter vs try to lift the box.",
+      "Recomendaciones formales (Reports): I strongly recommend extending opening hours."
+    ],
+    "formula": {
+      "aff": "Verbo + -ing | Verbo + to + infinitivo.",
+      "neg": "Verbo + not + -ing (admit not knowing) | Verbo + not to + infinitivo (decide not to go).",
+      "q": "Do you remember meeting her? / Did you remember to email her?"
+    },
+    "contrastES": "Nunca digas 'I recommend you to go' ni 'I suggest you to study': ambos van con gerundio ('recommend going', 'suggest studying') o con 'that + sujeto + verbo'.",
+    "quickCheck": [
+      {
+        "q": "Completa: 'On the hike we stopped ___ a quick photo.'",
+        "options": [
+          "taking",
+          "to take",
+          "take"
+        ],
+        "answer": 1,
+        "explanation": "Detenerse CON EL FIN DE hacer algo -> 'stop + to-infinitive'."
+      },
+      {
+        "q": "Completa: 'It's no use ___ about things you cannot change.'",
+        "options": [
+          "to worry",
+          "worrying",
+          "worry"
+        ],
+        "answer": 1,
+        "explanation": "'It's no use' siempre lleva -ing."
+      }
+    ]
+  },
+  "b2_unit09": {
+    "category": "Estilo indirecto y contraste",
+    "overview": "Domina el retroceso verbal del Reported Speech (incluyendo preguntas con 'if/whether' y órdenes con 'tell + objeto + not to') y el uso sintáctico exacto de los conectores de contraste B2.",
+    "whenToUse": [
+      "Estilo indirecto: Past Simple -> Past Perfect; will -> would; can -> could; yesterday -> the day before.",
+      "Although / Even though / Whereas + sujeto + verbo.",
+      "Despite / In spite of + sustantivo, -ing o 'the fact that'.",
+      "Vocabulario teatral: audience (teatro/cine), spectators (deporte), performance (función), acting (interpretación)."
+    ],
+    "formula": {
+      "aff": "told + persona + (that) + frase | said + (that) + frase.",
+      "neg": "told / asked + persona + not to + infinitivo.",
+      "q": "asked (+ persona) + if/whether / Wh- + sujeto + verbo."
+    },
+    "contrastES": "Evita los dos errores más penalizados en B2: 'Despite it rained' (si hay verbo, usa 'Although' o 'Despite the fact that') y 'He said me' (siempre 'He told me').",
+    "quickCheck": [
+      {
+        "q": "Completa: '___ feeling unwell, she sang brilliantly.'",
+        "options": [
+          "Although",
+          "Despite",
+          "However"
+        ],
+        "answer": 1,
+        "explanation": "Delante de -ing ('feeling') usamos 'Despite' o 'In spite of'."
+      },
+      {
+        "q": "Elige la correcta:",
+        "options": [
+          "He said me he was tired.",
+          "He told me he was tired.",
+          "He told that he was tired."
+        ],
+        "answer": 1,
+        "explanation": "'Tell' requiere objeto persona ('told me'); 'say' no lleva persona directa."
+      }
+    ]
+  },
+  "b2_unit10": {
+    "category": "Modales de deducción",
+    "overview": "Los modales de deducción permiten especular con precisión sobre el presente ('must / can't / might be') y el pasado ('must / can't / might have + participio'), fundamentales en Speaking Part 2 y Use of English.",
+    "whenToUse": [
+      "Certeza lógica en pasado: You must have been delighted when you heard the news!",
+      "Imposibilidad lógica en pasado: She can't have forgotten—I texted her an hour ago!",
+      "Posibilidad incierta en pasado: They might / may / could have missed the train.",
+      "Verbos confusos: spend time (pasar vacaciones/horas), pass the time (matar el rato), stay (alojarse)."
+    ],
+    "formula": {
+      "aff": "Sujeto + must / might / may / could + have + participio pasado.",
+      "neg": "Sujeto + can't / couldn't / might not / may not + have + participio pasado.",
+      "q": "Could he have forgotten? / Where might they have gone?"
+    },
+    "contrastES": "El error número 1 en español es usar 'mustn't have' para deducciones negativas. Para decir 'es imposible que haya pasado' SIEMPRE es 'can't have + participio'. Tampoco uses 'can' en afirmativa para posibilidad específica ('might be', no 'can be').",
+    "quickCheck": [
+      {
+        "q": "Es imposible que Paul rompiera la ventana (estaba fuera):",
+        "options": [
+          "Paul mustn't have broken it.",
+          "Paul can't have broken it.",
+          "Paul shouldn't have broken it."
+        ],
+        "answer": 1,
+        "explanation": "Imposibilidad en pasado = 'can't have + participio'."
+      },
+      {
+        "q": "Completa: 'We ___ two weeks in Ireland last July.'",
+        "options": [
+          "passed",
+          "spent",
+          "stayed"
+        ],
+        "answer": 1,
+        "explanation": "Pasar un periodo de tiempo en un lugar es 'spend'."
+      }
+    ]
+  },
+  "b2_unit11": {
+    "category": "Habilidad y oraciones relativas",
+    "overview": "Distingue 'could' (habilidad general pasada) de 'managed to / was able to' (logro puntual difícil), 'as' (función real) de 'like' (comparación), y domina las relativas Defining y Non-Defining.",
+    "whenToUse": [
+      "Logro puntual difícil en pasado: Despite the crowd, we managed to find seats.",
+      "As (profesión/función) vs Like (similitud): She works as a nurse / He sings like a pro.",
+      "Non-Defining (entre comas): My sister, who is a surgeon, lives in Bristol (nunca 'that').",
+      "Comentario sobre toda la frase anterior: He arrived early, which surprised everyone."
+    ],
+    "formula": {
+      "aff": "was/were able to + base | managed to + base | ... , who / which / whose ...",
+      "neg": "couldn't + base (en negativa SÍ vale 'couldn't' para logros puntuales).",
+      "q": "Were you able to get a refund? / Did you manage to find it?"
+    },
+    "contrastES": "En afirmativa no uses 'could' para un logro único difícil ('Yesterday I managed to get tickets', no 'I could get tickets'). En negativas e interrogativas 'couldn't' sí funciona perfectamente.",
+    "quickCheck": [
+      {
+        "q": "Completa: 'He worked ___ a guide during the summer.'",
+        "options": [
+          "like",
+          "as",
+          "same as"
+        ],
+        "answer": 1,
+        "explanation": "Para una profesión real se usa 'as'."
+      },
+      {
+        "q": "Completa: 'She won the scholarship, ___ made her parents proud.'",
+        "options": [
+          "that",
+          "what",
+          "which"
+        ],
+        "answer": 2,
+        "explanation": "Tras coma referido a toda la frase anterior siempre va 'which'."
+      }
+    ]
+  },
+  "b2_unit12": {
+    "category": "Estructuras avanzadas B2",
+    "overview": "Cierre de nivel B2 con las cinco estructuras más valoradas en examen: 3rd Conditional, wish/if only vs hope, Causative Have ('have something done'), pasiva con verbos de reporte y reporting verbs con preposición.",
+    "whenToUse": [
+      "3rd Conditional (pasado irreal): If we had booked earlier, we would have saved money.",
+      "Wish/If only + Past Simple (deseo presente) / + Past Perfect (arrepentimiento pasado).",
+      "Causative Have (servicio externo): We had our roof repaired last week.",
+      "Pasiva formal de reporte: The festival is thought to have started in 1750."
+    ],
+    "formula": {
+      "aff": "If + had + pp, would have + pp | have/get + objeto + pp | is thought/believed to (have) + inf.",
+      "neg": "wish + hadn't + pp | warn someone against + -ing.",
+      "q": "Have you had your laptop serviced recently?"
+    },
+    "contrastES": "Recuerda: 'wish' es para deseos irreales o arrepentimientos; para un deseo real futuro ('Espero que apruebes') usa siempre 'hope' ('I hope you pass', nunca 'I wish you will pass').",
+    "quickCheck": [
+      {
+        "q": "Transforma: 'A technician repaired my laptop.' -> 'I ___.'",
+        "options": [
+          "had repaired my laptop",
+          "had my laptop repaired",
+          "repaired my laptop"
+        ],
+        "answer": 1,
+        "explanation": "Causative: 'have + objeto + participio pasado'."
+      },
+      {
+        "q": "Completa: 'He apologised ___ late.'",
+        "options": [
+          "to arrive",
+          "for arriving",
+          "of arriving"
+        ],
+        "answer": 1,
+        "explanation": "Estructura fija: 'apologise for + -ing'."
+      }
+    ]
   }
 };
 

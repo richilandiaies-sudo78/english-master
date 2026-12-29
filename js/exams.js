@@ -46,8 +46,10 @@ window.ExamCenter = (function () {
       if (pct >= 65) return { label: `APTO (EOI ${cefr})`, passed: true, color: '#059669' };
       return { label: 'NO APTO (< 65%)', passed: false, color: '#ef4444' };
     }
-    const nextLvl = cefr === 'A1' ? 'A2' : (cefr === 'A2' ? 'B1' : 'B2');
-    const certName = cefr === 'A1' ? 'Nivel A1' : (cefr === 'A2' ? 'A2 Key' : 'B1 Preliminary');
+    const nextMap = { A1: 'A2', A2: 'B1', B1: 'B2', B2: 'C1', C1: 'C2', C2: 'C2+' };
+    const certMap = { A1: 'Nivel A1', A2: 'A2 Key (KET)', B1: 'B1 Preliminary (PET)', B2: 'B2 First (FCE)', C1: 'C1 Advanced (CAE)', C2: 'C2 Proficiency (CPE)' };
+    const nextLvl = nextMap[cefr] || 'C2';
+    const certName = certMap[cefr] || cefr;
     if (pct >= 90) return { label: `Pass with Distinction (Nivel ${nextLvl})`, passed: true, color: '#7c3aed' };
     if (pct >= 80) return { label: `Pass with Merit (${certName})`, passed: true, color: '#10b981' };
     if (pct >= 70) return { label: `Pass (${certName})`, passed: true, color: '#059669' };
@@ -137,25 +139,25 @@ window.ExamCenter = (function () {
       container.innerHTML = `
         <div class="hero-card" style="background:linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #059669 100%);">
           <div>
-            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial · A1, A2 & B1</div>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Centro de Certificación Oficial · A1 → C2</div>
             <h1>🎓 Simulacros Oficiales · Cambridge & EOI</h1>
             <p>Exámenes cronometrados completos con audio multi-voz (0.72x / 1x / 1.15x), Reading, Use of English, Listening con distractores reales y Writing oficial.</p>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales (A1–B1)</span>
+              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📋 ${exams.length} exámenes oficiales</span>
               <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">✅ ${passedCount} aprobados</span>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button class="btn btn-white" id="btnGenRandomB1">🎲 Examen Aleatorio B1</button>
-            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" id="btnGenRandomA2">🎲 Examen Aleatorio A2</button>
-            <button class="btn btn-secondary" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);" id="btnGenRandomA1">🎲 Examen Aleatorio A1</button>
+            ${['B2', 'B1', 'A2', 'A1', 'C1', 'C2'].filter(lv => StorageManager.getUnitsByLevel(lv).length > 0).map((lv, idx) => `
+              <button class="btn ${idx === 0 ? 'btn-white' : 'btn-secondary'}" ${idx === 0 ? '' : 'style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);"'} data-gen-rand="${lv}">🎲 Examen Aleatorio ${lv}</button>
+            `).join('')}
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <strong style="font-size:0.9rem;margin-right:4px;">Nivel:</strong>
-            ${['ALL', 'A1', 'A2', 'B1'].map(l => `
+            ${['ALL', ...['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter(lv => exams.some(e => (e.cefr || 'A2') === lv))].map(l => `
               <button class="btn btn-sm ${levelFilter === l ? 'btn-primary' : 'btn-secondary'}" data-lf="${l}">
                 ${l === 'ALL' ? 'Todos' : 'Nivel ' + l}
               </button>

@@ -66,11 +66,11 @@ window.ReadingLibrary = (function () {
       container.innerHTML = `
         <div class="hero-card" style="background:linear-gradient(135deg, #0f766e 0%, #0284c7 55%, #4f46e5 100%);">
           <div>
-            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Biblioteca Graduada · A1, A2 & B1</div>
+            <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;opacity:0.88;letter-spacing:0.06em;">Biblioteca Graduada · A1 → C2</div>
             <h1>📖 Lecturas con Audio y Preguntas</h1>
             <p>Historias cortas, series por capítulos, artículos y diálogos escritos en inglés natural. Escucha a 3 velocidades, consulta el glosario y comprueba cuánto entiendes.</p>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📚 ${readings.length} lecturas (A1–B1)</span>
+              <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📚 ${readings.length} lecturas graduadas</span>
               <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">✅ ${doneCount} completadas</span>
               <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.28);">📝 ${wordsRead} palabras leídas</span>
             </div>
@@ -83,7 +83,7 @@ window.ReadingLibrary = (function () {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <strong style="font-size:0.9rem;margin-right:4px;">Nivel:</strong>
-            ${['ALL', 'A1', 'A2', 'B1'].map(l => `
+            ${['ALL', ...['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter(lv => readings.some(r => r.cefr === lv))].map(l => `
               <button class="btn btn-sm ${levelFilter === l ? 'btn-primary' : 'btn-secondary'}" data-rlf="${l}">
                 ${l === 'ALL' ? 'Todos' : 'Nivel ' + l}
               </button>
@@ -101,7 +101,8 @@ window.ReadingLibrary = (function () {
         <div class="grid-units">
           ${filtered.map(r => {
             const done = isReadingDone(r.id);
-            const lvlColor = r.cefr === 'A1' ? '#4f46e5' : (r.cefr === 'A2' ? '#0891b2' : '#059669');
+            const lvlColors = { A1: '#4f46e5', A2: '#0891b2', B1: '#059669', B2: '#d97706', C1: '#7c3aed', C2: '#be123c' };
+            const lvlColor = lvlColors[r.cefr] || '#4f46e5';
             const wc = countWords(r.isDialogue ? r.dialogue.map(d => d.text).join(' ') : r.paragraphs.join(' '));
             return `
               <div class="unit-card" style="border-top:4px solid ${lvlColor};" data-open-reading="${esc(r.id)}">

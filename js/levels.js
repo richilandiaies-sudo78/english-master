@@ -57,7 +57,7 @@ window.CEFR_LEVELS = [
     icon: '⚡',
     color: '#d97706',
     gradient: 'linear-gradient(135deg, #d97706 0%, #ea580c 55%, #e11d48 100%)',
-    description: 'Fluidez natural en entornos profesionales y académicos: negociación, condicionales mixtos, matices, modismos y precisión.',
+    description: '12 unidades completas basadas en Cambridge Complete First Certificate + Common Learner Errors, Lecturas B2 y 4 simulacros oficiales FCE & EOI B2.',
     plannedUnits: [
       { title: 'Reuniones y Presentaciones', desc: 'Lenguaje corporativo, gráficos y persuasión' },
       { title: 'Arrepentimientos e Hipótesis', desc: 'Tercer Condicional y wish / if only' },
