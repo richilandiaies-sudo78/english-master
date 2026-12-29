@@ -120,7 +120,7 @@ window.App = (function () {
   }
 
   function setTab(tab) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentTab = tab;
     currentUnitId = null;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -128,7 +128,7 @@ window.App = (function () {
   }
 
   function openUnit(unitId) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentUnitId = unitId;
     currentTab = 'unit';
     render();
@@ -140,7 +140,7 @@ window.App = (function () {
   }
 
   function openGrammarManual(level = 'ALL', subTab = 'topics') {
-    ExerciseEngine.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup();
     if (window.ExamCenter) ExamCenter.cleanup();
     if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     currentTab = 'home';
@@ -161,7 +161,7 @@ window.App = (function () {
   }
 
   function openConversation(level) {
-    ExerciseEngine.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup();
     if (window.ExamCenter) ExamCenter.cleanup();
     if (window.ReadingLibrary) ReadingLibrary.cleanup();
     if (window.ConversationLab) ConversationLab.cleanup();
@@ -175,7 +175,7 @@ window.App = (function () {
   }
 
   function startActivity(unitId, key) {
-    ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup(); if (window.ExamCenter) ExamCenter.cleanup(); if (window.ReadingLibrary) ReadingLibrary.cleanup(); if (window.ConversationLab) ConversationLab.cleanup();
     const unit = StorageManager.getAllUnits().find(u => u.id === unitId);
     if (!unit) return;
     currentUnitId = unitId;
@@ -866,7 +866,7 @@ window.App = (function () {
   }
 
   function logoutProfile() {
-    ExerciseEngine.cleanup();
+    if (window.ExerciseEngine) ExerciseEngine.cleanup();
     if (window.ExamCenter) ExamCenter.cleanup();
     if (window.AudioEngine) AudioEngine.stop();
     if (window.CloudSync) {

@@ -1839,7 +1839,7 @@ window.ExerciseEngine = (function () {
             ` : ''}
 
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;">
-              <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : '⭐ Ver y escuchar respuesta modelo ${esc(unit.cefr || 'B1')}'}</button>
+              <button class="btn btn-secondary btn-sm" id="spShowModel">${showModel ? '🙈 Ocultar respuesta modelo' : `⭐ Ver y escuchar respuesta modelo ${esc(unit.cefr || 'B1')}`}</button>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${mode === 'interview' && qIdx < sp.interview.length - 1 ? `<button class="btn btn-primary btn-sm" id="spNextQ">Siguiente pregunta →</button>` : ''}
                 <button class="btn btn-success btn-sm" id="spDoneBtn">✅ Completar Speaking Lab (+45 XP)</button>
