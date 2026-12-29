@@ -90,7 +90,7 @@ window.CEFR_LEVELS = [
     icon: '👑',
     color: '#be123c',
     gradient: 'linear-gradient(135deg, #be123c 0%, #9f1239 55%, #7c3aed 100%)',
-    description: 'Dominio cercano al nativo: matices culturales, retórica, variación dialectal, frases hechas sutiles y precisión absoluta.',
+    description: '8 unidades completas de Maestría (CPE & EOI C2): inversión enfática, cleft sentences, tiempo irreal, cláusulas participiales, polisemia, modismos, retórica, 6 lecturas C2 y 4 simulacros oficiales CPE & EOI C2.',
     plannedUnits: [
       { title: 'Retórica y Oratoria de Alto Nivel', desc: 'Recursos estilísticos, ritmo y persuasión' },
       { title: 'Matices Semánticos y Registro', desc: 'Sinónimos de precisión y connotaciones finas' },

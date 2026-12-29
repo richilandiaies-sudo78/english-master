@@ -2117,6 +2117,310 @@ window.GRAMMAR_MANUAL = {
         "explanation": "Locución fija sin artículo: 'in due course'."
       }
     ]
+  },
+  "c2_unit01": {
+    "category": "Inversión enfática C2",
+    "overview": "Colocar un adverbial negativo o restrictivo al inicio ('Seldom, Never, Little, Not only, Under no circumstances, On no account') obliga a invertir auxiliar y sujeto. Con 'Not until / Only when / Only after / Only by', la inversión ocurre en la cláusula principal.",
+    "whenToUse": [
+      "Énfasis inmediato: Seldom have historians witnessed such rapid change.",
+      "Inversión diferida (en la 2ª cláusula): Not until the audit ended did the truth emerge.",
+      "Énfasis con adjetivo/sustantivo: So compelling was the evidence that... / Such was the acclaim that...",
+      "Prohibiciones formales: Under no circumstances / On no account must records be left unencrypted."
+    ],
+    "formula": {
+      "aff": "Adverbial negativo + auxiliar/modal + sujeto + verbo | So + adj + be + sujeto + that...",
+      "neg": "In no way does this... | At no time were passengers...",
+      "q": "Only by + -ing + modal + sujeto + verbo base."
+    },
+    "contrastES": "El error más frecuente en C2 es invertir la cláusula subordinada tras 'Only when' ('Only when did it stop we left' está mal -> 'Only when it stopped did we leave'). Además, tras 'did' el verbo vuelve al infinitivo ('Little did he know', no 'knew').",
+    "quickCheck": [
+      {
+        "q": "Elige la inversión diferida correcta:",
+        "options": [
+          "Not until did dawn break we saw the cliffs.",
+          "Not until dawn broke did we see the cliffs.",
+          "Not until dawn broke we saw the cliffs."
+        ],
+        "answer": 1,
+        "explanation": "La inversión va en la cláusula principal ('did we see')."
+      },
+      {
+        "q": "Completa: 'So ___ that everyone applauded.'",
+        "options": [
+          "was moving the speech",
+          "moving was the speech",
+          "the speech was moving"
+        ],
+        "answer": 1,
+        "explanation": "'So + adjetivo + be + sujeto + that...'."
+      }
+    ]
+  },
+  "c2_unit02": {
+    "category": "Énfasis, Clefts y Fronting",
+    "overview": "Las oraciones hendidas ('It is... that', 'What... is', 'All he did was...') y el fronting ('Exhausted though she was', 'Standing at the entrance was...') permiten dirigir el foco retórico con precisión.",
+    "whenToUse": [
+      "It-cleft para focalizar un elemento: It was her calm diplomacy that saved the talks.",
+      "Wh-cleft para resaltar lo esencial: What truly sets her apart is her restraint.",
+      "Fronting concesivo: Daunting though the task looked, they pressed ahead.",
+      "Auxiliar enfático en afirmativa: We did warn them before they pressed ahead."
+    ],
+    "formula": {
+      "aff": "It is/was + foco + that/who... | What + cláusula + is/was... | Adjetivo + though/as + suj. + verbo.",
+      "neg": "It was not the cost that mattered, but the quality.",
+      "q": "All + sujeto + need(s) to do + is + (to) infinitivo."
+    },
+    "contrastES": "Evita tres calcos del español: 'It was X what...' (siempre THAT en It-clefts), 'What I need it is...' (nunca añadas 'it') y 'All what he did' (siempre 'All he did was...').",
+    "quickCheck": [
+      {
+        "q": "Elige la It-cleft correcta:",
+        "options": [
+          "It was the delay what ruined the schedule.",
+          "It was the delay that ruined the schedule.",
+          "It was the delay which it ruined the schedule."
+        ],
+        "answer": 1,
+        "explanation": "En It-clefts se usa siempre 'that' (o 'who' para personas)."
+      },
+      {
+        "q": "Elige el fronting concesivo correcto:",
+        "options": [
+          "Although tired though he was, he kept going.",
+          "Tired though he was, he kept going.",
+          "Tired though was he, he kept going."
+        ],
+        "answer": 1,
+        "explanation": "Adjetivo + though/as + sujeto + verbo (sin 'Although')."
+      }
+    ]
+  },
+  "c2_unit03": {
+    "category": "Tiempo irreal y subjuntivo C2",
+    "overview": "El 'Unreal Time' utiliza formas de pasado para expresar deseos, preferencias o comparaciones irreales en el presente ('It's high time + Past', 'would rather + otro suj. + Past', 'as though + Past') junto a fórmulas subjuntivas fijas.",
+    "whenToUse": [
+      "Reproche/urgencia presente: It's high/about time we reformed the schedule.",
+      "Preferencia sobre otro sujeto (presente vs pasado): I'd rather you didn't tell anyone / had told me yesterday.",
+      "Queja sobre conducta externa: I wish they would stop drilling at 7 am!",
+      "Fórmulas cultas: Be that as it may, Far be it from me, Suffice it to say, Come what may, lest + subjuntivo."
+    ],
+    "formula": {
+      "aff": "It's high time + suj. + Past Simple | would rather + suj.2 + Past (pres.) / Past Perfect (pas.).",
+      "neg": "I'd rather you didn't... | I wish + otra persona + wouldn't...",
+      "q": "Supposing you were offered total freedom, what would you build?"
+    },
+    "contrastES": "No uses Present Simple tras 'It's high time + sujeto' ('It's high time we go' está mal -> 'went'), ni 'I wish I would' con el mismo sujeto ('I wish I could / had').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'I'd rather you ___ me before signing yesterday.'",
+        "options": [
+          "consulted",
+          "had consulted",
+          "would consult"
+        ],
+        "answer": 1,
+        "explanation": "Al referirse al pasado ('yesterday'), exige Past Perfect ('had consulted')."
+      },
+      {
+        "q": "Completa: 'It's high time the council ___ the cobbled streets.'",
+        "options": [
+          "repairs",
+          "repaired",
+          "will repair"
+        ],
+        "answer": 1,
+        "explanation": "Tras 'It's high time + sujeto' va Past Simple."
+      }
+    ]
+  },
+  "c2_unit04": {
+    "category": "Cláusulas participiales y absolutas",
+    "overview": "Las cláusulas participiales ('Having reviewed...', 'Faced with...', 'Properly insulated...') y absolutas ('With inflation easing...', 'Weather permitting...') condensan la prosa C2. El requisito clave es la concordancia del sujeto.",
+    "whenToUse": [
+      "Acción previa activa o pasiva: Having checked the data... / Having been overlooked twice...",
+      "Causa o condición pasiva concisa: Faced with rising bills... / Properly insulated, the house...",
+      "Cláusula absoluta con sujeto distinto: With inflation easing, families spent more / Weather permitting...",
+      "Expresiones fijas: Broadly speaking, Strictly speaking, Judging by, Bearing in mind, All things considered."
+    ],
+    "formula": {
+      "aff": "Having (+ been) + pp, sujeto concordante + verbo | With + sujeto propio + -ing/pp, ...",
+      "neg": "Not wishing to interrupt, she waited quietly.",
+      "q": "Anyone found tampering with the meter will face a fine."
+    },
+    "contrastES": "Vigila el 'dangling participle': si empiezas con 'Walking through the arch,', el sujeto justo tras la coma DEBE ser quien caminaba ('we saw the cathedral', nunca 'the cathedral towered'). Tampoco pongas 'so' tras la coma.",
+    "quickCheck": [
+      {
+        "q": "Elige la frase SIN dangling participle:",
+        "options": [
+          "Having finished the exam, the bell rang.",
+          "Having finished the exam, the students heard the bell ring.",
+          "Finishing the exam, the bell rang loudly."
+        ],
+        "answer": 1,
+        "explanation": "Quien terminó el examen fueron 'the students', no 'the bell'."
+      },
+      {
+        "q": "Completa: '___ from the hilltop, the city looks golden.'",
+        "options": [
+          "Viewing",
+          "Viewed",
+          "Having viewed"
+        ],
+        "answer": 1,
+        "explanation": "Sentido pasivo ('the city is viewed') -> participio pasado 'Viewed'."
+      }
+    ]
+  },
+  "c2_unit05": {
+    "category": "Determinantes, puntuación y ortografía C2",
+    "overview": "Domina los determinantes de precisión ('the whole vs all', 'neither vs none', 'little vs a little'), la puntuación avanzada (';', ':', '—') para erradicar el 'comma splice', y las palabras trampa de ortografía CPE.",
+    "whenToUse": [
+      "Neither / Either solo para 2 elementos; None / Any para 3 o más.",
+      "The whole + singular contable vs All the + plural/incontable.",
+      "Punto y coma (;) antes de 'however / nevertheless / consequently' entre dos oraciones completas.",
+      "Pares confusos: complement (complementar) vs compliment (elogiar); principle (principio) vs principal (principal/director)."
+    ],
+    "formula": {
+      "aff": "Oración 1; however, oración 2. | Oración completa: explicación/lista.",
+      "neg": "Little research (casi ninguna) vs A little research (algo de investigación).",
+      "q": "Neither of the two options is ideal."
+    },
+    "contrastES": "El fallo de puntuación más común de hispanohablantes en C2 es escribir ', however,' entre dos frases independientes (comma splice). Usa punto y coma ('; however,') o punto ('. However,').",
+    "quickCheck": [
+      {
+        "q": "Elige la puntuación correcta:",
+        "options": [
+          "The plan was bold, however, it lacked funds.",
+          "The plan was bold; however, it lacked funds.",
+          "The plan was bold: however it lacked funds."
+        ],
+        "answer": 1,
+        "explanation": "Punto y coma antes de 'however' y coma después."
+      },
+      {
+        "q": "Elige el verbo correcto: 'The wine ___ the meal beautifully.'",
+        "options": [
+          "compliments",
+          "complements",
+          "principals"
+        ],
+        "answer": 1,
+        "explanation": "Complementar/armonizar = 'complement' (con 'e')."
+      }
+    ]
+  },
+  "c2_unit06": {
+    "category": "Formación de palabras y polisemia C2",
+    "overview": "Amplía tu rango léxico C2 mediante prefijos productivos ('outweigh, outlast, overstretched, understated, misconstrue') y verbos polisémicos clave en CPE ('bear, draw, pitch, issue').",
+    "whenToUse": [
+      "Prefijo out- (superar): benefits outweigh costs / oak tables outlast synthetic ones.",
+      "Trampa 'invaluable' (= inestimable, MUY valioso) frente a 'valueless' (sin valor).",
+      "Polisemia de 'bear': bear out (confirmar), bear the brunt (llevarse la peor parte), bear in mind.",
+      "Polisemia de 'draw' e 'issue': draw conclusions / draw the line at / take issue with."
+    ],
+    "formula": {
+      "aff": "draw the line at + -ing/sust. | take issue with + sust. | bear out + teoría.",
+      "neg": "Do not misconstrue X as Y.",
+      "q": "Do the long-term benefits outweigh the upfront outlay?"
+    },
+    "contrastES": "No confundas 'invaluable' con algo sin valor (es justo lo opuesto: 'priceless'), ni digas 'overweigh' en lugar de 'outweigh', ni añadas artículo en 'take issue with'.",
+    "quickCheck": [
+      {
+        "q": "¿Qué significa 'invaluable advice'?",
+        "options": [
+          "Consejo inútil",
+          "Consejo de valor incalculable",
+          "Consejo barato"
+        ],
+        "answer": 1,
+        "explanation": "'Invaluable' = inestimable / extremadamente valioso."
+      },
+      {
+        "q": "Completa: 'I draw the line ___ working on Sundays.'",
+        "options": [
+          "to",
+          "at",
+          "in"
+        ],
+        "answer": 1,
+        "explanation": "Estructura fija: 'draw the line AT + -ing'."
+      }
+    ]
+  },
+  "c2_unit07": {
+    "category": "Modismos, binomios y headlinese",
+    "overview": "Incorpora binomios de orden invariable ('by and large, part and parcel, trial and error, touch and go'), metáforas idiomáticas ('silver bullet, hit a snag, pinch of salt') y descifra el 'headlinese' de la prensa inglesa.",
+    "whenToUse": [
+      "Binomios fijos: By and large / part and parcel of / through trial and error / touch and go.",
+      "Headlinese (prensa): Present Simple = pasado reciente ('Mayor Backs Plan'); to-inf. = futuro ('Ministry to Curb Fees').",
+      "Verbos periodísticos cortos: axe (suprimir), curb (frenar), vow (prometer), back (respaldar).",
+      "Uso medido de modismos: un modismo preciso eleva el estilo; amontonarlos suena artificial."
+    ],
+    "formula": {
+      "aff": "take sth with a pinch of salt | go back to the drawing board | break the deadlock.",
+      "neg": "There is no silver bullet for...",
+      "q": "Are you at a loose end this weekend?"
+    },
+    "contrastES": "Nunca inviertas el orden de un binomio ('large and by' o 'error and trial' suenan inmediatamente no nativos) ni cambies la metáfora ('silver bullet', no 'golden bullet'; 'pinch of salt', no 'pepper').",
+    "quickCheck": [
+      {
+        "q": "En el titular 'COUNCIL TO AXE NIGHT BUSES', ¿qué significa?",
+        "options": [
+          "El ayuntamiento suprimió los buses ayer",
+          "El ayuntamiento va a cancelar drásticamente los buses nocturnos",
+          "El ayuntamiento ampliará los buses"
+        ],
+        "answer": 1,
+        "explanation": "'To + infinitivo' indica futuro y 'axe' = recortar/cancelar drásticamente."
+      },
+      {
+        "q": "Elige el binomio en orden correcto:",
+        "options": [
+          "Parcel and part of",
+          "Part and parcel of",
+          "Part or parcel of"
+        ],
+        "answer": 1,
+        "explanation": "Orden fijo invariable: 'part and parcel of'."
+      }
+    ]
+  },
+  "c2_unit08": {
+    "category": "Retórica, ironía y precisión semántica",
+    "overview": "Cierre de nivel C2 centrado en la elocuencia: paralelismo sintáctico (tricolon), antítesis, litotes ('by no means insignificant') y elección de sinónimos por su connotación exacta ('frugal vs stingy', 'candid vs blunt').",
+    "whenToUse": [
+      "Paralelismo (tricolon): informs the mind, respects the reader and endures over time.",
+      "Litotes (atenuación enfática): Her role was by no means insignificant.",
+      "Connotación positiva vs negativa: frugal (+) vs stingy (-); candid (+) vs blunt (-).",
+      "Colocaciones C2: tantamount to + -ing/sust., double-edged sword, paradigm shift, cogent case."
+    ],
+    "formula": {
+      "aff": "be tantamount to + -ing/sust. | by no means + adjetivo/sustantivo.",
+      "neg": "Not merely X, but Y | virtually ubiquitous (sin 'very').",
+      "q": "If we fail to protect trust today, who will rebuild it tomorrow?"
+    },
+    "contrastES": "Recuerda 'tantamount TO' (nunca 'with'), 'by no means' siempre en plural ('means') y no usar 'very' delante de adjetivos absolutos como 'ubiquitous' (usa 'virtually / almost ubiquitous').",
+    "quickCheck": [
+      {
+        "q": "Completa: 'Ignoring the warning was tantamount ___ negligence.'",
+        "options": [
+          "with",
+          "to",
+          "for"
+        ],
+        "answer": 1,
+        "explanation": "Preposición fija: 'tantamount TO'."
+      },
+      {
+        "q": "¿Qué adjetivo tiene connotación POSITIVA para alguien que administra bien su dinero?",
+        "options": [
+          "stingy",
+          "frugal",
+          "blunt"
+        ],
+        "answer": 1,
+        "explanation": "'Frugal' es positivo (austero/sensato); 'stingy' es despectivo (tacaño)."
+      }
+    ]
   }
 };
 
